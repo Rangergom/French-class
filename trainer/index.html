@@ -1,0 +1,860 @@
+<title>Carnet de français</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Caveat:wght@500;700&display=swap">
+<style>
+/* Layout: one narrow study column, textbook navy + chartreuse, red "teacher's pen" for corrections */
+:root{
+  --paper:#f5f7f0; --card:#ffffff; --ink:#18233a; --muted:#5b6475; --line:#d8ddcd;
+  --leaf:#93aa2e; --leaf-soft:#e7eecb; --leaf-ink:#4b5c0c; --pen:#c4222a; --pen-soft:#fbe4e2;
+  --ok:#2c7a4b; --ok-soft:#dcf0e2; --warn:#a26300; --warn-soft:#fbeccb;
+  --f-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-hand:"Caveat", "Comic Sans MS", cursive;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#11151d; --card:#191f2b; --ink:#e7ebf3; --muted:#9aa3b5; --line:#2b3242;
+  --leaf:#a9c43f; --leaf-soft:#2a3317; --leaf-ink:#c9df72; --pen:#ff7470; --pen-soft:#3a1c1e;
+  --ok:#62c98f; --ok-soft:#173222; --warn:#f0b14a; --warn-soft:#3a2c12; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#11151d; --card:#191f2b; --ink:#e7ebf3; --muted:#9aa3b5; --line:#2b3242;
+  --leaf:#a9c43f; --leaf-soft:#2a3317; --leaf-ink:#c9df72; --pen:#ff7470; --pen-soft:#3a1c1e;
+  --ok:#62c98f; --ok-soft:#173222; --warn:#f0b14a; --warn-soft:#3a2c12; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0 48px}
+.wrap{max-width:760px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.15;margin:0}
+h2{font-size:1.5rem;font-weight:800}
+h3{font-size:1.1rem;font-weight:700}
+p{margin:0}
+a{color:var(--leaf-ink)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.mast{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-block:22px 10px;flex-wrap:wrap}
+.mast h1{font-size:1.9rem;font-weight:800;letter-spacing:-.01em}
+.mast h1 span{display:inline-block;background:var(--leaf);color:#18233a;padding:0 .3em;border-radius:4px;margin-left:.15em}
+.mast .sub{color:var(--muted);font-size:.9rem}
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:2px solid var(--line);margin-bottom:22px;scrollbar-width:none}
+.tabs a{padding:10px 12px;text-decoration:none;color:var(--muted);font-weight:700;white-space:nowrap;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs a[aria-current="page"]{color:var(--ink);border-color:var(--leaf)}
+section.view{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.muted{color:var(--muted)}
+.small{font-size:.88rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:2px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:8px;padding:9px 16px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.leaf{background:var(--leaf);border-color:var(--leaf);color:#18233a}
+.btn:disabled{opacity:.45;cursor:default}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 12px;font-weight:700;font-size:.9rem}
+.chip[aria-pressed="true"]{background:var(--leaf-soft);border-color:var(--leaf);color:var(--leaf-ink)}
+.eyebrow{font-size:.75rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;color:var(--muted)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{border-left:4px solid var(--leaf);padding:4px 12px}
+.stat b{display:block;font-family:var(--f-display);font-size:1.7rem;font-variant-numeric:tabular-nums;line-height:1.1}
+/* mastery grid */
+.gridwrap{overflow-x:auto}
+table.mastery{border-collapse:separate;border-spacing:3px;font-size:.85rem;width:100%}
+table.mastery th{font-weight:700;text-align:left;padding:2px 6px;color:var(--muted);white-space:nowrap}
+table.mastery td{height:26px;border-radius:4px;background:var(--line);min-width:34px;text-align:center;font-weight:700;font-size:.72rem}
+td.b1,td.b2{background:var(--pen-soft);color:var(--pen)}
+td.b3,td.b4{background:var(--leaf-soft);color:var(--leaf-ink)}
+td.b5,td.b6,td.b7{background:var(--leaf);color:#18233a}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+/* quiz */
+.quiz{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:grid;gap:14px}
+.progress{height:6px;background:var(--line);border-radius:3px;overflow:hidden}
+.progress div{height:100%;background:var(--leaf);transition:width .25s}
+.qlabel{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.tag{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:999px;background:var(--leaf-soft);color:var(--leaf-ink)}
+.tag.new{background:var(--warn-soft);color:var(--warn)}
+.prompt{font-family:var(--f-display);font-size:1.7rem;font-weight:700;line-height:1.25}
+.prompt .blank{display:inline-block;min-width:3.2em;border-bottom:3px solid var(--leaf);margin:0 .1em}
+.prompt .inf{font-family:var(--f-body);font-size:1rem;font-weight:400;color:var(--muted);display:block;margin-top:4px}
+.answer{width:100%;font-size:1.3rem;padding:12px 14px;border:2px solid var(--line);border-radius:8px;background:var(--paper)}
+.answer:focus{border-color:var(--leaf);outline:none}
+.accents{display:flex;gap:4px;flex-wrap:wrap}
+.accents button{border:1px solid var(--line);background:var(--paper);border-radius:6px;min-width:34px;padding:4px 6px;font-size:1rem}
+.feedback{border-radius:8px;padding:12px 14px;display:grid;gap:6px}
+.feedback.ok{background:var(--ok-soft);color:var(--ok)}
+.feedback.accent{background:var(--warn-soft);color:var(--warn)}
+.feedback.wrong{background:var(--pen-soft);color:var(--pen)}
+.feedback .correct{font-family:var(--f-display);font-size:1.35rem;font-weight:700;color:var(--ink)}
+.feedback s{opacity:.8}
+.study{display:grid;gap:8px;padding:14px;border:2px dashed var(--warn);border-radius:8px}
+.study .big{font-family:var(--f-display);font-size:2rem;font-weight:800}
+.speak{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:4px 12px;font-size:.9rem;font-weight:700}
+.speak::before{content:"▶ ";color:var(--leaf-ink)}
+.kbd{font-size:.8rem;color:var(--muted)}
+/* verb tables */
+.verbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.vcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:grid;gap:8px;align-content:start}
+.vcard h3{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.vcard h3 small{font-family:var(--f-body);font-weight:400;color:var(--muted);font-size:.85rem}
+.conj{width:100%;border-collapse:collapse;font-size:.97rem}
+.conj td{padding:3px 4px;border-bottom:1px solid var(--line)}
+.conj td:first-child{color:var(--muted);width:3.6em}
+.conj td:nth-child(2){font-weight:700}
+.conj .end{color:var(--pen)}
+.conj button{border:0;background:none;color:var(--leaf-ink);padding:0 2px;font-size:.85rem}
+.vnote{font-size:.85rem;color:var(--muted)}
+.hand{font-family:var(--f-hand);font-size:1.35rem;line-height:1.25;color:var(--pen)}
+.notebook{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 18px 52px;position:relative;
+  background-image:repeating-linear-gradient(to bottom, transparent 0 31px, var(--line) 31px 32px)}
+.notebook::before{content:"";position:absolute;left:38px;top:0;bottom:0;width:2px;background:var(--pen);opacity:.5}
+.notebook li{font-family:var(--f-hand);font-size:1.3rem;line-height:32px}
+.notebook li b{color:var(--pen);font-weight:700}
+.notebook ul{margin:0;padding:0;list-style:none}
+.rules{display:grid;gap:10px}
+.rule{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start}
+.rule .k{font-family:var(--f-display);font-weight:800;color:var(--leaf-ink);min-width:2.2em}
+/* homework */
+.ex{display:grid;gap:10px}
+.ex .line{line-height:2.3}
+.ex input.blank{border:0;border-bottom:2px solid var(--leaf);background:var(--leaf-soft);border-radius:4px 4px 0 0;padding:2px 6px;font-size:1rem;min-width:4em;max-width:100%}
+.ex input.blank.ok{border-color:var(--ok);background:var(--ok-soft)}
+.ex input.blank.accent{border-color:var(--warn);background:var(--warn-soft)}
+.ex input.blank.wrong{border-color:var(--pen);background:var(--pen-soft)}
+.ex .fix{font-family:var(--f-hand);font-size:1.25rem;color:var(--pen);margin-left:4px}
+.ex .free{font-size:.85rem;color:var(--muted);font-style:italic}
+details.page{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+details.page>summary{padding:14px 18px;cursor:pointer;font-family:var(--f-display);font-weight:700;font-size:1.05rem;list-style:none;display:flex;justify-content:space-between;gap:8px}
+details.page>summary::after{content:"+";color:var(--leaf-ink)}
+details.page[open]>summary::after{content:"–"}
+details.page .body{padding:0 18px 18px;display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.ex{min-width:0;grid-template-columns:minmax(0,1fr)}
+#hw,#phrase-lists{grid-template-columns:minmax(0,1fr)}
+details.page{min-width:0}
+/* phrases */
+.plist{display:grid;gap:2px}
+.prow{display:grid;grid-template-columns:1fr auto;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);align-items:center}
+.prow .fr{font-weight:700}
+.prow .en{font-size:.88rem;color:var(--muted)}
+.method ol,.method ul{margin:0;padding-left:1.2em;display:grid;gap:8px}
+.method p{max-width:65ch}
+.sched{display:grid;gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.sched div{display:grid;grid-template-columns:5.5em 1fr;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line)}
+.sched div:last-child{border-bottom:0}
+.sched b{font-variant-numeric:tabular-nums;color:var(--leaf-ink)}
+.done{text-align:center;display:grid;gap:10px;justify-items:center}
+.done .score{font-family:var(--f-display);font-size:3rem;font-weight:800}
+.misslist{text-align:left;width:100%;display:grid;gap:4px}
+.misslist div{padding:6px 10px;background:var(--pen-soft);border-radius:6px}
+.misslist b{color:var(--ink)}
+@media (max-width:520px){.prompt{font-size:1.4rem}.stats{grid-template-columns:repeat(3,1fr)}.stat b{font-size:1.35rem}.mast h1{font-size:1.55rem}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="mast">
+    <div>
+      <h1>Carnet <span>de français</span></h1>
+      <p class="sub">Built from your homework: lessons 16, 24, 31, 33, 39, 40, 41 and your handwritten verb page.</p>
+    </div>
+  </header>
+  <nav class="tabs" aria-label="Sections">
+    <a href="#today">Aujourd'hui</a>
+    <a href="#verbs">Verbes</a>
+    <a href="#phrases">Phrases</a>
+    <a href="#numbers">Nombres</a>
+    <a href="#homework">Devoirs</a>
+    <a href="#method">Méthode</a>
+  </nav>
+
+  <!-- TODAY -->
+  <section class="view" id="v-today">
+    <div class="panel" style="display:grid;gap:16px">
+      <div>
+        <p class="eyebrow">Daily session · about 15 minutes</p>
+        <h2>Today's review</h2>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="st-due">0</b><span class="small muted">due now</span></div>
+        <div class="stat"><b id="st-new">0</b><span class="small muted">new today</span></div>
+        <div class="stat"><b id="st-streak">0</b><span class="small muted">day streak</span></div>
+      </div>
+      <p class="small muted" id="today-msg">Every card you get right comes back later (1 day, 2, 4, 8…). Every card you miss comes back in this same session until you get it, then again tomorrow.</p>
+      <div class="row">
+        <button class="btn leaf" id="start-today">Start session</button>
+        <label class="row small"><input type="checkbox" id="opt-audio"> Play the French aloud after each answer</label>
+      </div>
+    </div>
+    <div id="today-run"></div>
+    <div class="panel" style="display:grid;gap:10px">
+      <div class="row" style="justify-content:space-between">
+        <h3>Your verb page: how well you know each form</h3>
+        <label class="row small"><input type="checkbox" id="opt-er"> Include the -er verbs</label>
+      </div>
+      <div class="gridwrap"><table class="mastery" id="mastery"></table></div>
+      <div class="legend"><span><i style="background:var(--line)"></i>not started</span><span><i style="background:var(--pen-soft)"></i>learning</span><span><i style="background:var(--leaf-soft)"></i>getting there</span><span><i style="background:var(--leaf)"></i>solid (8+ days)</span></div>
+    </div>
+  </section>
+
+  <!-- VERBS -->
+  <section class="view" id="v-verbs" hidden>
+    <div class="panel" style="display:grid;gap:12px">
+      <div><p class="eyebrow">Free practice</p><h2>Drill the verbs</h2></div>
+      <div class="row" id="verb-picks"></div>
+      <div class="row">
+        <button class="btn leaf" data-drill="write">Type the form</button>
+        <button class="btn ghost" data-drill="listen">Listen &amp; write</button>
+        <button class="btn ghost" data-drill="table">Full-table test</button>
+        <button class="btn ghost" data-drill="meaning">English → French</button>
+      </div>
+      <p class="small muted">The full-table test is what a teacher usually asks: “Conjugate <i>devoir</i>.” Do it from memory, no peeking.</p>
+    </div>
+    <div id="verb-run"></div>
+    <div class="verbs" id="verb-tables"></div>
+    <div class="panel rules">
+      <h3>Patterns that make these six verbs easier</h3>
+      <div class="rule"><span class="k">s s t</span><p><b>je dois, tu dois, il doit</b> · <b>je fais, tu fais, il fait</b> · <b>je crois, tu crois, il croit</b>. Je and tu end in <b>-s</b>, il/elle ends in <b>-t</b>.</p></div>
+      <div class="rule"><span class="k">x x t</span><p><b>vouloir</b> and <b>pouvoir</b> use <b>-x</b> instead: je veu<b>x</b>, tu peu<b>x</b>, il veu<b>t</b>. These two are twins: veux/peux, voulons/pouvons, veulent/peuvent.</p></div>
+      <div class="rule"><span class="k">boot</span><p>Nous and vous keep the infinitive's stem: <b>voul</b>ons, <b>pouv</b>ons, <b>dev</b>ons, <b>croy</b>ons, <b>all</b>ons. The other four forms change. Draw a boot around je/tu/il + ils on the table and you'll see it.</p></div>
+      <div class="rule"><span class="k">-ont</span><p>The ils-forms club: ils <b>vont</b>, ils <b>font</b> (and later: ils <b>sont</b>, ils <b>ont</b>). Memorise them as a set.</p></div>
+      <div class="rule"><span class="k">-tes</span><p><b>vous faites</b>, never “faisez”. Only three verbs do this: faites, êtes, dites.</p></div>
+      <div class="rule"><span class="k">i → y</span><p><b>croire</b>: the i becomes y in nous/vous: <b>croyons, croyez</b>. And <b>ils croient</b> keeps the t.</p></div>
+      <div class="rule"><span class="k">+ inf.</span><p>After vouloir, pouvoir, devoir the second verb stays in the infinitive: <i>je <b>veux</b> sortir, tu <b>peux</b> venir, il <b>doit</b> partir</i>. Negation wraps the conjugated verb: <i>je <b>ne</b> peux <b>pas</b> venir</i>.</p></div>
+      <div class="rule"><span class="k">ear</span><p>Silent endings: <i>veux / veut</i>, <i>fais / fait</i>, <i>dois / doit</i>, <i>crois / croit / croient</i> sound the same. With -er verbs, <i>parle, parles, parlent</i> all sound like “parl”. <i>faisons</i> sounds like “fuh-zon”.</p></div>
+    </div>
+    <div>
+      <h3 style="margin-bottom:8px">Corrections from your notes</h3>
+      <div class="notebook"><ul id="corrections"></ul></div>
+    </div>
+  </section>
+
+  <!-- PHRASES -->
+  <section class="view" id="v-phrases" hidden>
+    <div class="panel" style="display:grid;gap:12px">
+      <div><p class="eyebrow">Sentences from your lessons</p><h2>Say it in French</h2></div>
+      <p class="small muted">Each group drills one pattern from the homework. You get the English, you type the French. Listen to each one and repeat it out loud (shadowing).</p>
+      <div class="row" id="phrase-groups"></div>
+    </div>
+    <div id="phrase-run"></div>
+    <div id="phrase-lists" style="display:grid;gap:14px"></div>
+  </section>
+
+  <!-- NUMBERS -->
+  <section class="view" id="v-numbers" hidden>
+    <div class="panel" style="display:grid;gap:12px">
+      <div><p class="eyebrow">Lesson 24</p><h2>Les nombres 0–100</h2></div>
+      <div class="row" id="num-ranges"></div>
+      <div class="row">
+        <button class="btn leaf" data-num="listen">Hear it → type digits</button>
+        <button class="btn ghost" data-num="write">See digits → write in French</button>
+        <button class="btn ghost" data-num="read">Read French → type digits</button>
+      </div>
+      <p class="small muted">The hard part is 70–99: <b>soixante-dix</b> = 60+10, <b>quatre-vingts</b> = 4×20, <b>quatre-vingt-dix</b> = 4×20+10. Practise hearing them; that's where people freeze in class.</p>
+    </div>
+    <div id="num-run"></div>
+    <div class="panel">
+      <h3 style="margin-bottom:10px">Liaison with euros (from p. 58)</h3>
+      <p>un euro → “un-N-euro” · deux euros → “deu-Z-euros” · dix euros → “di-Z-euros”. <span class="muted">Ask: Combien ça coûte ? / C'est combien ? Answer: Ça coûte dix euros. / C'est dix euros.</span></p>
+    </div>
+  </section>
+
+  <!-- HOMEWORK -->
+  <section class="view" id="v-homework" hidden>
+    <div class="panel">
+      <p class="eyebrow">Your workbook pages</p>
+      <h2>Devoirs: try, then check</h2>
+      <p class="small muted" style="margin-top:6px">Fill in from memory first, then press Check. Green is right, amber means only an accent is off, red shows the correction. Answers marked “model answer” are open questions: yours can differ and still be right.</p>
+    </div>
+    <div id="hw" style="display:grid;gap:12px"></div>
+  </section>
+
+  <!-- METHOD -->
+  <section class="view method" id="v-method" hidden>
+    <div class="panel" style="display:grid;gap:12px">
+      <p class="eyebrow">What the research says</p>
+      <h2>How this trainer is built</h2>
+      <p>Studies of second-language learning keep finding the same few things. This app is built on them.</p>
+      <ol>
+        <li><b>Recall beats rereading.</b> Producing the answer yourself (retrieval practice) builds memory more than looking at the table. Here you type every answer; you never just flip a card.</li>
+        <li><b>Spacing beats cramming.</b> A meta-analysis of 48 experiments (Kim &amp; Webb, 2022) found a medium-to-large benefit of spreading practice out, especially on delayed tests, which is what a class test is. Cards come back at 1, 2, 4, 8, 16… days.</li>
+        <li><b>Practise in the direction you'll be tested.</b> Production practice (English → French, typing the form) builds the ability to produce French; recognition practice mostly builds recognition. Class asks you to produce, so the app asks you to produce.</li>
+        <li><b>Mix it up.</b> Interleaving verbs (devoir, then pouvoir, then aller…) instead of drilling one at a time helped long-term grammar retention (Nakata &amp; Suzuki, 2019). It feels harder; that's expected.</li>
+        <li><b>Re-learn misses in the same session.</b> A missed card comes back a few cards later until you get it right once. Then it's scheduled for tomorrow.</li>
+        <li><b>Listen and repeat out loud.</b> Shadowing (repeating audio right after hearing it) is linked to better fluency, rhythm and comprehensibility. Press ▶ and say the sentence with it.</li>
+      </ol>
+    </div>
+    <div class="panel" style="display:grid;gap:12px">
+      <h3>A routine that fits a weekly class</h3>
+      <div class="sched">
+        <div><b>Every day</b><span>One “Aujourd'hui” session (10–15 min). Don't skip days: short and daily beats long and weekly.</span></div>
+        <div><b>+ 5 min</b><span>One full-table test (Verbes → Full-table test). Rotate the six verbs.</span></div>
+        <div><b>+ 5 min</b><span>Phrases: play one group, repeat each sentence out loud twice.</span></div>
+        <div><b>2× a week</b><span>Numbers: “Hear it → type digits” on 60–100.</span></div>
+        <div><b>Before class</b><span>Do the matching Devoirs page from memory, check it, and redo only the red ones.</span></div>
+        <div><b>After class</b><span>Send me the new pages. I'll add the new verbs and exercises here.</span></div>
+      </div>
+    </div>
+    <div class="panel" style="display:grid;gap:8px">
+      <h3>Sources</h3>
+      <ul class="small">
+        <li><a href="https://ir.lib.uwo.ca/etd/8600/" target="_blank" rel="noopener">Kim, spacing effects in L2 vocabulary learning (thesis, Western University)</a></li>
+        <li><a href="https://www.cambridge.org/core/journals/studies-in-second-language-acquisition/article/does-repeated-practice-make-perfect-the-effects-of-withinsession-repeated-retrieval-on-second-language-vocabulary-learning/F14BA8A576CD2563D14CEA46E35D842E" target="_blank" rel="noopener">Nakata (2017), within-session repeated retrieval, SSLA</a></li>
+        <li><a href="https://www.jstage.jst.go.jp/article/katejournal/30/0/30_11/_article" target="_blank" rel="noopener">Productive vs receptive retrieval (KATE Journal, 2016)</a></li>
+        <li><a href="https://doi.org/10.1017/s014271642100014x" target="_blank" rel="noopener">Production- vs comprehension-based grammar training (Applied Psycholinguistics, 2021)</a></li>
+        <li><a href="https://sc-pan.github.io/pdf/PRKL_2024.pdf" target="_blank" rel="noopener">Pan et al. (2024), interleaving and grammar in Romance languages</a></li>
+        <li><a href="https://diposit.ub.edu/dspace/bitstream/2445/196300/1/JONATHAN%20SERFATY_PhD_THESIS.pdf" target="_blank" rel="noopener">Serfaty, digital flashcards for L2 grammar (PhD thesis, Barcelona)</a></li>
+        <li><a href="https://ora.ox.ac.uk/objects/uuid:3104cae1-3a6b-400a-b173-de44384238d2" target="_blank" rel="noopener">Systematic review of shadowing and pronunciation (Oxford, 2024)</a></li>
+      </ul>
+      <p class="small muted">Your progress is saved in this browser on this device.</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- data ---------- */
+const PERS = [["je"],["tu"],["il","elle"],["nous"],["vous"],["ils","elles"]];
+const PERS_EN = ["I","you (tu)","he / she","we","you (vous)","they"];
+const VERBS = {
+  aller:   {en:"to go", core:true, forms:["vais","vas","va","allons","allez","vont"], ends:[3,2,1,3,2,3]},
+  faire:   {en:"to do / to make", core:true, forms:["fais","fais","fait","faisons","faites","font"], ends:[1,1,1,3,3,3]},
+  vouloir: {en:"to want", core:true, forms:["veux","veux","veut","voulons","voulez","veulent"], ends:[1,1,1,3,2,3]},
+  devoir:  {en:"must / to have to", core:true, forms:["dois","dois","doit","devons","devez","doivent"], ends:[1,1,1,3,2,3]},
+  pouvoir: {en:"can / to be able to", core:true, forms:["peux","peux","peut","pouvons","pouvez","peuvent"], ends:[1,1,1,3,2,3]},
+  croire:  {en:"to believe", core:true, homo:true, forms:["crois","crois","croit","croyons","croyez","croient"], ends:[1,1,1,3,2,3]},
+  parler:  {en:"to speak", homo:true, forms:["parle","parles","parle","parlons","parlez","parlent"], ends:[1,2,1,3,2,3]},
+  travailler:{en:"to work", homo:true, forms:["travaille","travailles","travaille","travaillons","travaillez","travaillent"], ends:[1,2,1,3,2,3]},
+  regarder:{en:"to watch", homo:true, forms:["regarde","regardes","regarde","regardons","regardez","regardent"], ends:[1,2,1,3,2,3]},
+  "étudier":{en:"to study", homo:true, forms:["étudie","étudies","étudie","étudions","étudiez","étudient"], ends:[1,2,1,3,2,3]},
+  manger:  {en:"to eat", homo:true, forms:["mange","manges","mange","mangeons","mangez","mangent"], ends:[1,2,1,4,2,3], note:"nous mangeons keeps the e so the g stays soft."},
+  jouer:   {en:"to play", homo:true, forms:["joue","joues","joue","jouons","jouez","jouent"], ends:[1,2,1,3,2,3]},
+};
+const VNOTES = {
+  aller:"à + city, au + le, en + transport: je vais à Paris en train.",
+  faire:"faire du / de la + sport: je fais du vélo, de la boxe.",
+  vouloir:"Polite request: je voudrais un café (not je veux).",
+  devoir:"On doit… = il faut… (everyone must).",
+  pouvoir:"Ability and permission: Est-ce que je peux fumer ici ?",
+  croire:"i → y in croyons, croyez. Ils croient (with t).",
+};
+const CORE = ["aller","faire","vouloir","devoir","pouvoir","croire"];
+const ER = ["parler","travailler","regarder","étudier","manger","jouer"];
+
+const CORRECTIONS = [
+  ["ils croien", "ils croi<b>ent</b>. The -ent is silent but you must write it."],
+  ["porque", "is Spanish. French: <b>pourquoi</b> = why, <b>parce que</b> = because."],
+  ["tout la journée", "<b>toute</b> la journée = all day (journée is feminine)."],
+  ["Nous voudriont", "<b>nous voudrions</b> = we would like (-ions, no t)."],
+  ["✓ en = inside, à = outside", "Right for transport: <b>en</b> bus, en voiture, en avion · <b>à</b> pied, à vélo."],
+  ["✓ countries ending in e = en", "Right: <b>en</b> France, en Espagne, en Italie · masculine: <b>au</b> Brésil, au Canada · plural: <b>aux</b> États-Unis · city: <b>à</b> Paris."],
+  ["✓ à le → au", "Right: à + le = <b>au</b>, à + les = <b>aux</b>, but à la and à l' stay."],
+  ["✓ qu'est-ce que = what", "Right. Qu'est-ce que vous faites ? = What do you do?"],
+];
+
+/* phrases: [english, french alternatives..] */
+const PHRASES = {
+  "vouloir · pouvoir · devoir": [
+    ["I want to go out.", "Je veux sortir."],
+    ["I don't want to go out.", "Je ne veux pas sortir."],
+    ["We want to drink a coffee.", "Nous voulons boire un café."],
+    ["They want to sleep.", "Ils veulent dormir.", "Elles veulent dormir."],
+    ["I would like a baguette.", "Je voudrais une baguette."],
+    ["I can't come tomorrow.", "Je ne peux pas venir demain."],
+    ["Can you (vous) repeat, please?", "Vous pouvez répéter, s'il vous plaît ?", "Est-ce que vous pouvez répéter, s'il vous plaît ?", "Pouvez-vous répéter, s'il vous plaît ?"],
+    ["Can I smoke here?", "Est-ce que je peux fumer ici ?", "Je peux fumer ici ?"],
+    ["No, you (vous) can't smoke here.", "Non, vous ne pouvez pas fumer ici."],
+    ["Can I have a glass of water, please?", "Est-ce que je peux avoir un verre d'eau, s'il vous plaît ?", "Je peux avoir un verre d'eau, s'il vous plaît ?"],
+    ["We have to leave early.", "Nous devons partir tôt."],
+    ["She must book her ticket.", "Elle doit réserver son billet."],
+    ["You (vous) must take a taxi.", "Vous devez prendre un taxi."],
+    ["One must respect the law.", "On doit respecter la loi.", "Il faut respecter la loi."],
+    ["I'd like to, but I can't: I have to go to the dentist.", "Je voudrais bien, mais je ne peux pas : je dois aller chez le dentiste."],
+  ],
+  "aller + lieux + transports": [
+    ["I'm going to Paris.", "Je vais à Paris."],
+    ["We are going to the station by taxi.", "Nous allons à la gare en taxi."],
+    ["They are going to Brazil by plane.", "Ils vont au Brésil en avion.", "Elles vont au Brésil en avion."],
+    ["Where are you (vous) going?", "Où allez-vous ?", "Vous allez où ?", "Où est-ce que vous allez ?"],
+    ["How? By metro.", "Comment ? En métro."],
+    ["I go to the office on foot.", "Je vais au bureau à pied."],
+    ["She goes to the swimming pool by bus.", "Elle va à la piscine en bus."],
+    ["Are you (vous) going to the seaside this summer?", "Vous allez à la mer cet été ?", "Est-ce que vous allez à la mer cet été ?"],
+    ["No, I'm going to the countryside.", "Non, je vais à la campagne."],
+    ["We're going to Spain.", "Nous allons en Espagne."],
+    ["Your colleagues are going to the restaurant at noon?", "Vos collègues vont au restaurant à midi ?"],
+    ["He goes to the university by metro.", "Il va à l'université en métro."],
+    ["The children are going to Italy, hitchhiking!", "Les enfants vont en Italie en auto-stop !"],
+  ],
+  "faire": [
+    ["I do boxing.", "Je fais de la boxe."],
+    ["You (tu) play tennis.", "Tu fais du tennis."],
+    ["We go cycling.", "Nous faisons du vélo."],
+    ["What do you (vous) do for sport?", "Qu'est-ce que vous faites comme sport ?"],
+    ["I do swimming.", "Je fais de la natation."],
+    ["I do the cooking.", "Je fais la cuisine."],
+    ["You (vous) do the housework.", "Vous faites le ménage."],
+    ["They do the shopping.", "Ils font les courses.", "Elles font les courses."],
+    ["You (tu) make the bed.", "Tu fais le lit."],
+    ["He does the dishes.", "Il fait la vaisselle."],
+    ["She does DIY.", "Elle fait du bricolage."],
+    ["What do you (vous) do at the weekend?", "Qu'est-ce que vous faites le week-end ?"],
+    ["When the weather is nice, we go for a walk.", "Quand il fait beau, nous faisons une promenade."],
+    ["It's cold.", "Il fait froid."],
+  ],
+  "la journée (-er)": [
+    ["In the morning, I study French.", "Le matin, j'étudie le français."],
+    ["At noon, we eat at the canteen.", "À midi, nous mangeons à la cantine."],
+    ["In the afternoon, I play tennis.", "L'après-midi, je joue au tennis."],
+    ["In the evening, we watch television.", "Le soir, nous regardons la télévision.", "Le soir, nous regardons la télé."],
+    ["I work at home.", "Je travaille chez moi."],
+    ["They speak French.", "Ils parlent français.", "Elles parlent français."],
+    ["What do you (vous) do in the morning?", "Qu'est-ce que vous faites le matin ?"],
+    ["He starts at 6 p.m.", "Il commence à 18 heures.", "Il commence à dix-huit heures."],
+    ["I finish at midnight.", "Je termine à minuit."],
+  ],
+  "croire + nombres": [
+    ["I believe you (vous).", "Je vous crois."],
+    ["I think so.", "Je crois que oui."],
+    ["They believe that it's true.", "Ils croient que c'est vrai.", "Elles croient que c'est vrai."],
+    ["We believe it.", "Nous le croyons."],
+    ["How much does it cost?", "Combien ça coûte ?", "C'est combien ?", "Ça coûte combien ?"],
+    ["It costs ten euros.", "Ça coûte dix euros.", "C'est dix euros."],
+  ],
+};
+
+/* homework: text with [[answer|alt]] blanks; {free} marks model answers */
+const HW = [
+  {page:"p. 43 · Les verbes en -er", ex:[
+    {t:"1. Répondez aux questions (Un jeune serveur)", free:true, lines:[
+      "1. Alex travaille dans un café ou dans un restaurant ? → [[Il travaille dans un restaurant.]]",
+      "2. Il travaille le matin ou le soir ? → [[Il travaille le soir.]]",
+      "3. Il commence à quelle heure ? → [[Il commence à 18 heures.|Il commence à dix-huit heures.]]",
+      "4. Il mange avant ou après son service ? → [[Il mange avant son service.]]",
+      "5. Il termine à quelle heure ? → [[Il termine à minuit.]]"]},
+    {t:"2. Complétez, selon le modèle", lines:["1. Ils parlent. · 2. Ils [[dansent]]. · 3. Ils [[marchent]]. · 4. Ils [[travaillent]]."]},
+    {t:"3. Complétez le dialogue", lines:[
+      "À midi, je [[mange]] à la cantine. / À midi, nous [[mangeons]] à la cantine.",
+      "L'après-midi, je [[joue]] au tennis. / L'après-midi, nous [[jouons]] au tennis.",
+      "Le soir, je [[regarde]] la télévision. / Le soir, nous [[regardons]] la télévision."]},
+  ]},
+  {page:"p. 73 · Le verbe aller", ex:[
+    {t:"1. Complétez les dialogues", lines:[
+      "2. Léa [[va à l'université]] cet après-midi ? – Non, elle [[va à la piscine]].",
+      "3. Vos collègues [[vont au restaurant]] à midi ? – Non, ils [[vont à la cantine]]."]},
+    {t:"2. Complétez les dialogues (piscine/bus · aéroport/taxi · bureau/pied)", lines:[
+      "2. – Vous allez où ? – Je vais [[à la piscine]]. – Comment ? – [[En bus]].",
+      "3. – Vous allez où ? – Je vais [[à l'aéroport]]. – Comment ? – [[En taxi]].",
+      "4. – Vous allez où ? – Je vais [[au bureau]]. – Comment ? – [[À pied]]."]},
+    {t:"3. Vacances", lines:[
+      "– Oui, nous [[allons]] en Espagne ! – Vous [[allez]] à l'hôtel ?",
+      "– Non, nous [[allons]] chez des amis. Les enfants [[vont]] en Italie. – Ils [[vont]] en Italie comment ?",
+      "– Ils vont à l'hôtel ? – Non, [[ils vont chez des amis]].",
+      "– Les enfants vont aussi en Espagne ? – Non, [[ils vont en Italie]], en auto-stop !"]},
+  ]},
+  {page:"p. 77 · Le verbe faire", ex:[
+    {t:"1. Faites des dialogues (natation, jogging…)", free:true, lines:[
+      "– Vous aimez le sport ? – [[Oui, j'adore le sport !]]",
+      "– Qu'est-ce que vous faites comme sport ? – [[Je fais de la natation et du jogging.]]",
+      "(boxe, football) – [[Je fais de la boxe et du football.]]"]},
+    {t:"2. Distribuez les travaux ménagers", lines:[
+      "2. Tu [[fais le ménage]]. · 3. Il [[fait le lit]].",
+      "4. Nous [[faisons la vaisselle]]. · 5. Vous [[faites les courses]]. · 6. Elles [[font du bricolage]]."]},
+    {t:"3. Enquête sur les loisirs", lines:[
+      "Mon mari [[fait]] du tennis avec un ami et les enfants [[font]] du vélo.",
+      "Le samedi après-midi, je [[fais]] du bricolage. Le dimanche, nous [[faisons]] les courses au marché.",
+      "Quand il [[fait]] beau, nous [[faisons]] une promenade à la campagne."]},
+  ]},
+  {page:"p. 89 · Le verbe vouloir", ex:[
+    {t:"1. Complétez avec les verbes (boire, dormir, regarder, aller, jouer)", lines:[
+      "2. Je veux [[boire]] une bière. · 3. Je veux [[dormir]]. J'ai sommeil !",
+      "4. Je veux [[regarder]] la télévision. · 5. Je veux [[aller]] au cinéma. · 6. Je veux [[jouer]] à mon jeu vidéo."]},
+    {t:"2. Pour les vacances", lines:[
+      "Ma sœur [[veut aller à la campagne]].",
+      "Les enfants [[veulent aller à la mer]].",
+      "Et moi, je [[veux aller dans le désert]]."]},
+    {t:"3. Forme négative", lines:[
+      "2. Nous voulons rester ici, nous [[ne voulons pas]] partir.",
+      "3. Les enfants veulent jouer, ils [[ne veulent pas]] dormir.",
+      "4. Léa fait un régime, elle [[ne veut pas]] grossir."]},
+    {t:"4. Dialogues", lines:[
+      "– [[Je voudrais un thé.]] – [[Vous voulez du lait ?]]",
+      "– [[Je voudrais un coca.]] – [[Vous voulez des glaçons ?]]"]},
+  ]},
+  {page:"p. 91 · Le verbe pouvoir", ex:[
+    {t:"1. Possibilité", lines:[
+      "2. – Oui, [[je peux envoyer des messages]].",
+      "3. – Oui, [[je peux faire des vidéos]].",
+      "4. – Oui, [[je peux prendre des notes]].",
+      "5. – Oui, [[je peux enregistrer des dialogues]]."]},
+    {t:"2. Permission", lines:[
+      "2. Je ne comprends pas : est-ce que vous [[pouvez]] répéter, s'il vous plaît ?",
+      "3. Nous avons faim : est-ce que nous [[pouvons]] manger tout de suite ?",
+      "4. Les étudiants sont fatigués : est-ce qu'ils [[peuvent]] faire une pause ?",
+      "5. J'ai froid : est-ce que je [[peux]] fermer la fenêtre ?"]},
+    {t:"3. Complétez", lines:[
+      "2. Vous sortez ce soir ? – Non, j'ai du travail, [[je ne peux pas sortir]].",
+      "3. Vous partez demain ? – Non, il y a la grève des trains, [[je ne peux pas partir]].",
+      "4. Vous venez mardi ? – Non, j'ai une réunion, [[je ne peux pas venir]].",
+      "5. Vous dormez bien, à l'hôtel ? – Non, il y a du bruit, [[je ne peux pas dormir]]."]},
+    {t:"4. Mademoiselle !", lines:[
+      "Est-ce que je peux avoir [[la carte]], s'il vous plaît ?",
+      "Est-ce que je peux avoir [[une serviette]], s'il vous plaît ?",
+      "Est-ce que je peux avoir [[l'addition]], s'il vous plaît ?"]},
+  ]},
+  {page:"p. 93 · Le verbe devoir", ex:[
+    {t:"1. Avant le départ", lines:[
+      "– Non, je dois retirer de l'argent à la banque, puis je [[dois]] réserver un taxi.",
+      "– Vous [[devez]] être à l'aéroport à quelle heure ? – L'avion part à 9 heures. Je [[dois]] enregistrer mes bagages à 7 heures.",
+      "– Alors, vous [[devez]] partir tôt. – Oui, je [[dois]] partir à 5 heures et demie.",
+      "Monsieur Durant doit faire sa valise et il [[doit retirer]] de l'argent. Ensuite, [[il doit réserver]] un taxi.",
+      "Il [[doit être]] à l'aéroport à 7 heures pour enregistrer ses bagages. Il [[doit partir]] de la maison à 5 heures et demie."]},
+    {t:"2. Qu'est-ce que vous devez faire avant de partir en voyage ?", free:true, lines:[
+      "[[Je dois faire ma valise, réserver un taxi et avoir un passeport valide.]]"]},
+    {t:"3. Verbes manquants (aller, faire, prendre, enregistrer, déclarer)", lines:[
+      "2. Max a mal aux dents, il [[doit aller]] chez le dentiste.",
+      "3. Vous partez demain. Vous [[devez faire]] votre valise.",
+      "4. Anne a mal à la tête. Elle [[doit prendre]] une aspirine.",
+      "5. Au mois de mai, chaque année, nous [[devons déclarer]] nos impôts.",
+      "6. Deux heures avant le vol, les passagers [[doivent enregistrer]] leurs bagages."]},
+    {t:"4. Pouvoir et devoir", lines:[
+      "2. Je vais [[à la piscine]] cet après-midi. Tu viens avec moi ? – Je voudrais bien, mais [[je ne peux pas]] : je [[dois]] aller [[chez des amis]].",
+      "3. Je vais [[à la plage]] cet après-midi. Tu viens avec moi ? – Je voudrais bien, mais [[je ne peux pas]] : je [[dois]] aller [[chez ma tante]]."]},
+  ]},
+];
+
+/* ---------- storage ---------- */
+const KEY="carnet-fr-v1";
+let S = {cards:{}, day:"", newConj:0, newPhr:0, streak:0, lastDay:"", audio:true, er:false};
+try{ const raw=localStorage.getItem(KEY); if(raw) Object.assign(S, JSON.parse(raw)); }catch(e){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+function todayStr(d){ d=d||new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function dayNum(){ const d=new Date(); return Math.floor(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime()/864e5); }
+if(S.day!==todayStr()){ S.day=todayStr(); S.newConj=0; S.newPhr=0; save(); }
+const INTERVALS=[0,1,2,4,8,16,32,64];
+
+/* ---------- text utils ---------- */
+const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function norm(s){ return s.normalize("NFC").toLowerCase().replace(/[’‘`´]/g,"'").replace(/œ/g,"oe").replace(/[.,!?;:«»"()…–—]/g," ").replace(/-/g," ").replace(/\s+/g," ").trim(); }
+function strip(s){ return s.normalize("NFD").replace(/[̀-ͯ]/g,""); }
+function grade(input, answers){
+  const a=norm(input); if(!a) return "wrong";
+  for(const ans of answers){ if(norm(ans)===a) return "ok"; }
+  for(const ans of answers){ if(strip(norm(ans))===strip(a)) return "accent"; }
+  return "wrong";
+}
+const shuffle = arr => { for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];} return arr; };
+const pick = arr => arr[Math.floor(Math.random()*arr.length)];
+const vowel = s => /^[aeiouyhéèêàâîô]/i.test(s);
+function pronFor(p, form, which){ const pr = which || pick(PERS[p]); return (pr==="je" && vowel(form)) ? "j'" : pr+" "; }
+function full(p, form, which){ return pronFor(p,form,which)+form; }
+
+/* ---------- speech ---------- */
+let voice=null; const hasTTS = "speechSynthesis" in window;
+function loadVoice(){ if(!hasTTS) return; const vs=speechSynthesis.getVoices(); voice = vs.find(v=>/^fr[-_]FR/i.test(v.lang)) || vs.find(v=>/^fr/i.test(v.lang)) || null; }
+if(hasTTS){ loadVoice(); speechSynthesis.onvoiceschanged=loadVoice; }
+function speak(text, slow){ if(!hasTTS) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang="fr-FR"; if(voice) u.voice=voice; u.rate=slow?0.6:0.9; speechSynthesis.speak(u);}catch(e){} }
+document.addEventListener("click", e=>{ const b=e.target.closest("[data-say]"); if(b){ e.preventDefault(); speak(b.getAttribute("data-say"), b.hasAttribute("data-slow")); }});
+const sayBtn = (t,label) => hasTTS ? `<button type="button" class="speak" data-say="${esc(t)}">${label||"Écouter"}</button>` : "";
+
+/* ---------- numbers ---------- */
+const U=["zéro","un","deux","trois","quatre","cinq","six","sept","huit","neuf","dix","onze","douze","treize","quatorze","quinze","seize"];
+const T={2:"vingt",3:"trente",4:"quarante",5:"cinquante",6:"soixante"};
+function frNum(n){
+  if(n<=16) return U[n]; if(n<20) return "dix-"+U[n-10]; if(n===100) return "cent";
+  const t=Math.floor(n/10), u=n%10;
+  if(t===7) return n===71 ? "soixante et onze" : "soixante-"+frNum(n-60);
+  if(t===8) return u===0 ? "quatre-vingts" : "quatre-vingt-"+U[u];
+  if(t===9) return "quatre-vingt-"+frNum(n-80);
+  if(u===0) return T[t]; if(u===1) return T[t]+" et un"; return T[t]+"-"+U[u];
+}
+function gradeNumWords(input,n){
+  const a=norm(input).replace(/\bet\b/g,"et"), c=norm(frNum(n));
+  if(a===c) return "ok";
+  const loose = s => strip(s).replace(/vingts/g,"vingt").replace(/ /g,"");
+  return loose(a)===loose(c) ? "accent" : "wrong";
+}
+
+/* ---------- cards ---------- */
+function activeVerbs(){ return S.er ? CORE.concat(ER) : CORE.slice(); }
+function allCardIds(){
+  const ids=[]; for(const v of activeVerbs()) for(let p=0;p<6;p++) ids.push("c|"+v+"|"+p);
+  for(const g in PHRASES) PHRASES[g].forEach((x,i)=>ids.push("p|"+g+"|"+i));
+  return ids;
+}
+function card(id){ return S.cards[id]; }
+function isDue(id){ const c=card(id); return c && c.due<=dayNum(); }
+function record(id, result){
+  const c = S.cards[id] || {box:0,due:0,r:0,w:0};
+  if(result==="wrong"){ c.box=1; c.w++; } else { c.box=Math.min(c.box+1,7); c.r++; }
+  c.due = dayNum()+INTERVALS[c.box]; S.cards[id]=c; save();
+}
+
+/* item builders */
+function conjItem(v,p,mode){
+  const V=VERBS[v], form=V.forms[p], who=pick(PERS[p]), id="c|"+v+"|"+p;
+  const fullTxt=full(p,form,who);
+  if(mode==="listen" && hasTTS){
+    const ans=[fullTxt];
+    if(V.homo && (p===2||p===5)){ const op=p===2?5:2, w2=(who==="il"||who==="ils")?(p===2?"ils":"il"):(p===2?"elles":"elle"); ans.push(w2+" "+V.forms[op]); }
+    return {id, tag:"écoute", speakFirst:fullTxt,
+      html:`<div class="prompt">🎧 Listen and write what you hear<span class="inf">pronoun + verb · ${sayBtn(fullTxt,"Replay")} ${hasTTS?`<button type="button" class="speak" data-say="${esc(fullTxt)}" data-slow>Slowly</button>`:""}</span></div>`,
+      answers:ans, show:fullTxt, say:fullTxt, ph:"e.g. nous allons",
+      note: V.homo && (p===2||p===5) ? "il and ils forms of this verb sound identical. Either is accepted." : ""};
+  }
+  const pr=pronFor(p,form,who);
+  return {id, tag:v,
+    html:`<div class="prompt">${esc(pr)}<span class="blank">&nbsp;</span><span class="inf"><b>${esc(v)}</b> · ${esc(V.en)} · ${PERS_EN[p]}</span></div>`,
+    answers:[form, fullTxt], show:fullTxt, say:fullTxt, ph:"type the verb"};
+}
+function meaningItem(v,p){
+  const V=VERBS[v], form=V.forms[p], who=pick(PERS[p]);
+  const enP={il:"he",elle:"she",ils:"they (m.)",elles:"they (f.)"}[who]||PERS_EN[p];
+  return {id:"c|"+v+"|"+p, tag:"en → fr",
+    html:`<div class="prompt">${esc(enP)} · ${esc(V.en.split(" / ")[0].replace(/^to /,""))}<span class="inf">Write pronoun + verb (${esc(v)})</span></div>`,
+    answers:[full(p,form,who)], show:full(p,form,who), say:full(p,form,who), ph:"e.g. je dois"};
+}
+function phraseItem(g,i){
+  const row=PHRASES[g][i];
+  return {id:"p|"+g+"|"+i, tag:g.split(" ")[0],
+    html:`<div class="prompt">${esc(row[0])}<span class="inf">Say it in French</span></div>`,
+    answers:row.slice(1), show:row[1], say:row[1], ph:"en français…"};
+}
+function phraseDictItem(g,i){
+  const row=PHRASES[g][i];
+  return {id:"p|"+g+"|"+i, tag:"dictée", speakFirst:row[1],
+    html:`<div class="prompt">🎧 Write the sentence you hear<span class="inf">${sayBtn(row[1],"Replay")} <button type="button" class="speak" data-say="${esc(row[1])}" data-slow>Slowly</button> · means: ${esc(row[0])}</span></div>`,
+    answers:row.slice(1), show:row[1], say:row[1], ph:"écrivez…"};
+}
+function numItem(mode,n){
+  if(mode==="write") return {tag:"nombre", html:`<div class="prompt" style="font-size:2.6rem">${n}<span class="inf">Write it in French words</span></div>`, custom:x=>gradeNumWords(x,n), show:frNum(n), say:String(n), ph:"en lettres"};
+  if(mode==="read") return {tag:"nombre", html:`<div class="prompt">${esc(frNum(n))}<span class="inf">Type the digits</span></div>`, answers:[String(n)], show:String(n)+" · "+frNum(n), say:String(n), ph:"0–100", num:true};
+  return {tag:"écoute", speakFirst:String(n), html:`<div class="prompt">🎧 Type the number you hear<span class="inf">${sayBtn(String(n),"Replay")} <button type="button" class="speak" data-say="${n}" data-slow>Slowly</button></span></div>`, answers:[String(n)], show:n+" · "+frNum(n), say:String(n), ph:"0–100", num:true};
+}
+function studyItem(v,p){
+  const V=VERBS[v], f=V.forms[p], who=pick(PERS[p]);
+  return {study:true, tag:"nouveau", v, p, html:`<div class="study"><span class="eyebrow">New: ${esc(v)} (${esc(V.en)})</span><span class="big">${esc(full(p,f,who))}</span><span class="small muted">${PERS_EN[p]} · ${esc(VNOTES[v]||V.note||"")}</span><div class="row">${sayBtn(full(p,f,who),"Listen, then say it")}</div></div>`, say:full(p,f,who)};
+}
+function studyPhrase(g,i){
+  const row=PHRASES[g][i];
+  return {study:true, tag:"nouveau", html:`<div class="study"><span class="eyebrow">New sentence</span><span class="big" style="font-size:1.5rem">${esc(row[1])}</span><span class="small muted">${esc(row[0])}</span><div class="row">${sayBtn(row[1],"Listen, then say it")}</div></div>`, say:row[1]};
+}
+
+/* ---------- quiz runner ---------- */
+function runQuiz(host, items, opts){
+  opts=opts||{};
+  let i=0, right=0, total=items.filter(x=>!x.study).length; const misses=[]; const firstTry=new Set();
+  host.innerHTML=""; const box=document.createElement("div"); box.className="quiz"; host.appendChild(box);
+  host.scrollIntoView({behavior:"smooth",block:"start"});
+  function render(){
+    if(i>=items.length) return finish();
+    const it=items[i];
+    const prog=`<div class="progress"><div style="width:${Math.round(100*i/items.length)}%"></div></div>`;
+    const lab=`<div class="qlabel"><span class="tag ${it.study?"new":""}">${esc(it.tag||"")}</span><span class="kbd">${i+1} / ${items.length}</span></div>`;
+    if(it.study){
+      box.innerHTML=prog+lab+it.html+`<div class="row"><button class="btn leaf" id="q-got">Got it — test me later</button></div>`;
+      if(S.audio) speak(it.say);
+      const b=box.querySelector("#q-got"); b.focus();
+      b.onclick=()=>{ i++; render(); };
+      return;
+    }
+    box.innerHTML=prog+lab+it.html+
+      `<form id="q-form" autocomplete="off"><input class="answer" id="q-in" placeholder="${esc(it.ph||"")}" autocapitalize="off" autocorrect="off" spellcheck="false" ${it.num?'inputmode="numeric"':''}></form>`+
+      (it.num?"":`<div class="accents">${"é è ê à â ç ù û î ô ë ï œ".split(" ").map(c=>`<button type="button" data-ch="${c}">${c}</button>`).join("")}</div>`)+
+      `<div id="q-fb"></div><div class="row"><button class="btn" id="q-go">Check</button><span class="kbd">Enter = check / next</span></div>`;
+    const inp=box.querySelector("#q-in"), fb=box.querySelector("#q-fb"), go=box.querySelector("#q-go");
+    inp.focus();
+    if(it.speakFirst) setTimeout(()=>speak(it.speakFirst),150);
+    box.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{ const s=inp.selectionStart??inp.value.length, e=inp.selectionEnd??s; inp.value=inp.value.slice(0,s)+b.dataset.ch+inp.value.slice(e); inp.focus(); inp.setSelectionRange(s+1,s+1); });
+    let answered=false, res=null;
+    function check(){
+      if(answered){ next(); return; }
+      answered=true; inp.readOnly=true;
+      res = it.custom ? it.custom(inp.value) : grade(inp.value, it.answers);
+      const first = !firstTry.has(it); firstTry.add(it);
+      if(it.id && first && !it.retry) opts.onResult && opts.onResult(it.id,res);
+      if(!it.retry){ if(res!=="wrong") right++; else misses.push(it); }
+      const user=esc(inp.value.trim()||"(blank)");
+      if(res==="ok") fb.innerHTML=`<div class="feedback ok"><b>Correct.</b><span class="correct">${esc(it.show)}</span>${it.note?`<span class="small">${esc(it.note)}</span>`:""}</div>`;
+      else if(res==="accent") fb.innerHTML=`<div class="feedback accent"><b>Right word, check the accents.</b><span class="correct">${esc(it.show)}</span><span class="small">You wrote: ${user}</span></div>`;
+      else fb.innerHTML=`<div class="feedback wrong"><b>Not quite. It comes back in a moment.</b><span class="correct">${esc(it.show)}</span><span class="small">You wrote: <s>${user}</s></span><div><button type="button" class="chip" id="q-override">I was right (typo)</button></div></div>`;
+      if(res==="wrong" && opts.relearn!==false){ const copy=Object.assign({},it,{retry:true}); items.splice(Math.min(i+3,items.length),0,copy); }
+      const ov=fb.querySelector("#q-override");
+      if(ov) ov.onclick=()=>{ if(!it.retry){ right++; misses.pop(); } const k=items.indexOf(items.find((x,j)=>j>i && x.retry && x.show===it.show)); if(k>-1) items.splice(k,1); if(it.id && !it.retry && opts.onResult) opts.onResult(it.id,"ok"); ov.parentNode.innerHTML="<span class='small'>Counted as correct.</span>"; go.focus(); };
+      if(S.audio && it.say) speak(it.say);
+      go.textContent="Next"; go.focus();
+    }
+    function next(){ i++; render(); }
+    box.querySelector("#q-form").onsubmit=e=>{e.preventDefault(); check();};
+    go.onclick=check;
+  }
+  function finish(){
+    const pct = total? Math.round(100*right/total):100;
+    box.innerHTML=`<div class="done"><span class="eyebrow">Session done</span><span class="score">${right}/${total}</span><p class="muted">${pct>=90?"Excellent. Come back tomorrow for the next round.":pct>=70?"Good. The misses will come back tomorrow.":"Tough round. That's normal at the start: these come back tomorrow, and it gets easier fast."}</p>
+      ${misses.length?`<div class="misslist"><span class="eyebrow">To look at again</span>${misses.map(m=>`<div><b>${esc(m.show)}</b> ${sayBtn(m.say)}</div>`).join("")}</div>`:""}
+      <button class="btn ghost" id="q-close">Close</button></div>`;
+    box.querySelector("#q-close").onclick=()=>{ host.innerHTML=""; opts.onClose&&opts.onClose(); };
+    opts.onDone && opts.onDone();
+  }
+  render();
+}
+
+/* ---------- today ---------- */
+const NEW_CONJ=12, NEW_PHR=5;
+function dueIds(){ return allCardIds().filter(isDue); }
+function newConjIds(){ return activeVerbs().flatMap(v=>[0,1,2,3,4,5].map(p=>"c|"+v+"|"+p)).filter(id=>!card(id)); }
+function newPhrIds(){ return allCardIds().filter(id=>id[0]==="p" && !card(id)); }
+function refreshToday(){
+  const due=dueIds().length;
+  const nc=Math.min(NEW_CONJ-S.newConj, newConjIds().length), np=Math.min(NEW_PHR-S.newPhr, newPhrIds().length);
+  document.getElementById("st-due").textContent=due;
+  document.getElementById("st-new").textContent=Math.max(0,nc)+Math.max(0,np);
+  const alive = S.lastDay===todayStr() || S.lastDay===todayStr(new Date(Date.now()-864e5));
+  document.getElementById("st-streak").textContent= alive? S.streak : 0;
+  const btn=document.getElementById("start-today");
+  btn.textContent = (due+nc+np)>0 ? "Start session" : "Extra practice (all caught up)";
+  renderMastery();
+}
+function itemFor(id){
+  const parts=id.split("|");
+  if(parts[0]==="c"){ const v=parts[1], p=+parts[2], c=card(id); const r=Math.random();
+    if(c && c.box>=3 && r<0.3 && hasTTS) return conjItem(v,p,"listen");
+    if(c && c.box>=2 && r<0.5) return meaningItem(v,p);
+    return conjItem(v,p,"write"); }
+  const g=parts[1], i=+parts[2], c=card(id);
+  return (c && c.box>=3 && Math.random()<0.3 && hasTTS) ? phraseDictItem(g,i) : phraseItem(g,i);
+}
+function startToday(){
+  let due=shuffle(dueIds()).slice(0,40);
+  const nc=newConjIds().slice(0,Math.max(0,NEW_CONJ-S.newConj));
+  const startedConj = CORE.filter(v=>card("c|"+v+"|0")).length>=2;
+  const np= startedConj ? newPhrIds().slice(0,Math.max(0,NEW_PHR-S.newPhr)) : [];
+  let items=due.map(itemFor);
+  // new cards: study card, then test it a few items later
+  const fresh=[];
+  nc.forEach(id=>{ const [,v,p]=id.split("|"); fresh.push([studyItem(v,+p), conjItem(v,+p,"write")]); });
+  np.forEach(id=>{ const [,g,i]=id.split("|"); fresh.push([studyPhrase(g,+i), phraseItem(g,+i)]); });
+  shuffle(items);
+  fresh.forEach(([s,t],k)=>{ const pos=Math.min(items.length, Math.floor(k*(items.length/(fresh.length||1)))+k); items.splice(pos,0,s); items.splice(Math.min(items.length,pos+3),0,t); });
+  for(let k=0;k<3;k++){ items.splice(Math.floor(Math.random()*(items.length+1)),0,numItem(pick(["listen","write","read"]), Math.floor(Math.random()*101))); }
+  if(!due.length && !fresh.length){ // all caught up: weakest 15 cards
+    const seen=allCardIds().filter(card).sort((a,b)=>card(a).box-card(b).box).slice(0,15);
+    items=shuffle(seen.length?seen:newConjIds().slice(0,10)).map(itemFor);
+  }
+  S.newConj+=nc.length; S.newPhr+=np.length;
+  nc.concat(np).forEach(id=>{ if(!S.cards[id]) S.cards[id]={box:0,due:dayNum(),r:0,w:0}; });
+  save();
+  runQuiz(document.getElementById("today-run"), items, {
+    onResult:(id,res)=>record(id,res),
+    onDone:()=>{ const t=todayStr(), y=todayStr(new Date(Date.now()-864e5)); if(S.lastDay!==t){ S.streak = (S.lastDay===y? S.streak:0)+1; S.lastDay=t; save(); } refreshToday(); },
+    onClose:refreshToday });
+}
+function renderMastery(){
+  const verbs=activeVerbs();
+  let h=`<tr><th></th>${PERS.map(p=>`<th>${p.join("/")}</th>`).join("")}</tr>`;
+  for(const v of verbs){ h+=`<tr><th>${esc(v)}</th>`+[0,1,2,3,4,5].map(p=>{const c=card("c|"+v+"|"+p); const b=c?c.box:0; return `<td class="b${b}" title="${esc(full(p,VERBS[v].forms[p],PERS[p][0]))}">${c&&c.box?c.box:""}</td>`;}).join("")+"</tr>"; }
+  document.getElementById("mastery").innerHTML=h;
+}
+
+/* ---------- verbs view ---------- */
+let picked=new Set(CORE);
+function renderVerbs(){
+  const picks=document.getElementById("verb-picks");
+  picks.innerHTML=Object.keys(VERBS).map(v=>`<button class="chip" aria-pressed="${picked.has(v)}" data-v="${esc(v)}">${esc(v)}</button>`).join("");
+  picks.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{ const v=b.dataset.v; picked.has(v)?picked.delete(v):picked.add(v); if(!picked.size) picked.add(v); renderVerbs(); });
+  document.getElementById("verb-tables").innerHTML=Object.keys(VERBS).map(v=>{
+    const V=VERBS[v];
+    const rows=V.forms.map((f,p)=>{ const n=V.ends[p], st=f.slice(0,f.length-n), en=f.slice(f.length-n); const pr=pronFor(p,f,PERS[p].join("/")).trim(); return `<tr><td>${esc(pr)}</td><td>${esc(st)}<span class="end">${esc(en)}</span></td><td style="text-align:right">${hasTTS?`<button data-say="${esc(full(p,f,PERS[p][0]))}" aria-label="Listen">▶</button>`:""}</td></tr>`; }).join("");
+    return `<div class="vcard"><h3>${esc(v)} <small>${esc(V.en)}</small></h3><table class="conj">${rows}</table>${VNOTES[v]||V.note?`<p class="vnote">${esc(VNOTES[v]||V.note)}</p>`:""}</div>`;
+  }).join("");
+}
+function drill(mode){
+  const host=document.getElementById("verb-run"); const vs=[...picked];
+  if(mode==="table") return tableTest(host, pick(vs));
+  const items=[]; for(let k=0;k<20;k++){ const v=pick(vs), p=Math.floor(Math.random()*6); items.push(mode==="meaning"?meaningItem(v,p):conjItem(v,p,mode)); }
+  runQuiz(host, items, {});
+}
+function tableTest(host, v){
+  const V=VERBS[v];
+  host.innerHTML=`<div class="quiz"><div class="qlabel"><span class="tag">full table</span><span class="kbd">no peeking</span></div>
+    <div class="prompt">Conjuguez <b>${esc(v)}</b><span class="inf">${esc(V.en)} · présent</span></div>
+    <form id="tt" autocomplete="off" style="display:grid;gap:8px">${V.forms.map((f,p)=>`<label class="row" style="flex-wrap:nowrap"><span style="width:5.5em;color:var(--muted)">${esc(PERS[p].join("/"))}</span><input class="answer" style="font-size:1.1rem;padding:8px 10px" data-p="${p}" autocapitalize="off" autocorrect="off" spellcheck="false"></label>`).join("")}
+    <div class="row"><button class="btn">Check</button><button type="button" class="btn ghost" id="tt-new">Another verb</button></div></form><div id="tt-fb"></div></div>`;
+  const form=host.querySelector("#tt");
+  host.querySelector("input").focus();
+  host.querySelector("#tt-new").onclick=()=>tableTest(host, pick([...picked].filter(x=>x!==v).concat(picked.size===1?[v]:[])));
+  form.onsubmit=e=>{ e.preventDefault(); let ok=0;
+    form.querySelectorAll("input").forEach(inp=>{ const p=+inp.dataset.p, f=V.forms[p]; const r=grade(inp.value,[f, full(p,f,PERS[p][0]), full(p,f,PERS[p][1]||PERS[p][0])]);
+      inp.style.borderColor = r==="ok"?"var(--ok)":r==="accent"?"var(--warn)":"var(--pen)";
+      const lab=inp.parentNode; let fix=lab.querySelector(".hand"); if(!fix){ fix=document.createElement("span"); fix.className="hand"; lab.appendChild(fix);} fix.textContent = r==="ok"?"":f;
+      if(r!=="wrong") ok++; });
+    host.querySelector("#tt-fb").innerHTML=`<div class="feedback ${ok===6?"ok":ok>=4?"accent":"wrong"}"><b>${ok}/6</b>${ok===6?"Perfect table.":"Corrections are in red. Say the whole table out loud once, then try another verb."} ${sayBtn(V.forms.map((f,p)=>full(p,f,PERS[p][0])).join(", "),"Hear the table")}</div>`;
+  };
+}
+
+/* ---------- phrases view ---------- */
+function renderPhrases(){
+  const groups=Object.keys(PHRASES);
+  document.getElementById("phrase-groups").innerHTML=groups.map((g,k)=>`<button class="chip" data-g="${k}">${esc(g)}</button>`).join("")+`<button class="chip" data-g="all">Everything, mixed</button>`+(hasTTS?`<button class="chip" data-g="dict">Dictation (mixed)</button>`:"");
+  document.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>{
+    const k=b.dataset.g; let items;
+    if(k==="all"||k==="dict"){ items=shuffle(groups.flatMap(g=>PHRASES[g].map((_,i)=>[g,i]))).slice(0,20).map(([g,i])=>k==="dict"?phraseDictItem(g,i):phraseItem(g,i)); }
+    else { const g=groups[+k]; items=shuffle(PHRASES[g].map((_,i)=>phraseItem(g,i))); }
+    runQuiz(document.getElementById("phrase-run"), items, {});
+  });
+  document.getElementById("phrase-lists").innerHTML=groups.map(g=>`<div class="panel"><h3 style="margin-bottom:6px">${esc(g)}</h3><div class="plist">${PHRASES[g].map(r=>`<div class="prow"><div><div class="fr">${esc(r[1])}</div><div class="en">${esc(r[0])}</div></div>${sayBtn(r[1],"▶")}</div>`).join("")}</div></div>`).join("");
+}
+
+/* ---------- numbers view ---------- */
+const RANGES={"0–20":[0,20],"20–69":[20,69],"70–100":[70,100],"0–100":[0,100]};
+let range="70–100";
+function renderNumbers(){
+  const el=document.getElementById("num-ranges");
+  el.innerHTML=Object.keys(RANGES).map(r=>`<button class="chip" aria-pressed="${r===range}" data-r="${r}">${r}</button>`).join("");
+  el.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{range=b.dataset.r; renderNumbers();});
+}
+document.querySelectorAll("[data-num]").forEach(b=>b.onclick=()=>{
+  const [lo,hi]=RANGES[range]; const items=[]; for(let k=0;k<15;k++) items.push(numItem(b.dataset.num, lo+Math.floor(Math.random()*(hi-lo+1))));
+  runQuiz(document.getElementById("num-run"), items, {});
+});
+
+/* ---------- homework view ---------- */
+function renderHW(){
+  let uid=0;
+  document.getElementById("hw").innerHTML=HW.map(pg=>`<details class="page"><summary>${esc(pg.page)}</summary><div class="body">${pg.ex.map(ex=>{
+    const lines=ex.lines.map(l=>`<div class="line">${l.split(/(\[\[.*?\]\])/).map(seg=>{
+      const m=seg.match(/^\[\[(.*)\]\]$/); if(!m) return esc(seg);
+      const alts=m[1].split("|"); const w=Math.max(4,alts[0].length*0.62+1.5);
+      return `<input class="blank" id="hw${uid++}" data-a="${esc(m[1])}" style="width:${w}em" autocapitalize="off" autocorrect="off" spellcheck="false">`;
+    }).join("")}</div>`).join("");
+    return `<div class="ex"><h3>${esc(ex.t)}</h3>${ex.free?`<p class="free">Model answers: yours may differ and still be correct.</p>`:""}${lines}<div class="row"><button class="btn" data-check>Check</button><button class="btn ghost" data-reset>Clear</button></div></div>`;
+  }).join("")}</div></details>`).join("");
+  document.querySelectorAll("#hw [data-check]").forEach(b=>b.onclick=()=>{
+    const ex=b.closest(".ex");
+    ex.querySelectorAll("input.blank").forEach(inp=>{ const alts=inp.dataset.a.split("|"); const r=grade(inp.value,alts);
+      inp.classList.remove("ok","accent","wrong"); inp.classList.add(r);
+      let fx=inp.nextElementSibling; if(fx && fx.classList.contains("fix")) fx.remove();
+      if(r!=="ok"){ const s=document.createElement("span"); s.className="fix"; s.textContent=alts[0]; inp.after(s); } });
+  });
+  document.querySelectorAll("#hw [data-reset]").forEach(b=>b.onclick=()=>{
+    const ex=b.closest(".ex"); ex.querySelectorAll("input.blank").forEach(i=>{i.value="";i.classList.remove("ok","accent","wrong");}); ex.querySelectorAll(".fix").forEach(f=>f.remove()); });
+}
+
+/* ---------- router & init ---------- */
+const VIEWS=["today","verbs","phrases","numbers","homework","method"];
+function route(){
+  const h=(location.hash||"#today").slice(1); const v=VIEWS.includes(h)?h:"today";
+  VIEWS.forEach(x=>document.getElementById("v-"+x).hidden = x!==v);
+  document.querySelectorAll(".tabs a").forEach(a=>a.setAttribute("aria-current", a.getAttribute("href")==="#"+v?"page":"false"));
+  if(v==="today") refreshToday();
+}
+window.addEventListener("hashchange", route);
+document.getElementById("start-today").onclick=startToday;
+const oa=document.getElementById("opt-audio"); oa.checked=S.audio&&hasTTS; oa.disabled=!hasTTS; oa.onchange=()=>{S.audio=oa.checked; save();};
+const oe=document.getElementById("opt-er"); oe.checked=S.er; oe.onchange=()=>{S.er=oe.checked; save(); refreshToday();};
+document.querySelectorAll("[data-drill]").forEach(b=>b.onclick=()=>drill(b.dataset.drill));
+document.getElementById("corrections").innerHTML=CORRECTIONS.map(([a,b])=>a.startsWith("✓")?`<li>${esc(a)} → ${b}</li>`:`<li><s>${esc(a)}</s> → ${b}</li>`).join("");
+if(!hasTTS) document.getElementById("today-msg").textContent+=" (Audio isn't available in this browser, so listening drills are skipped.)";
+renderVerbs(); renderPhrases(); renderNumbers(); renderHW(); route();
+})();
+</script>
