@@ -148,6 +148,52 @@ details.page{min-width:0}
 .misslist div{padding:6px 10px;background:var(--pen-soft);border-radius:6px}
 .misslist b{color:var(--ink)}
 @media (max-width:520px){.prompt{font-size:1.4rem}.stats{grid-template-columns:repeat(3,1fr)}.stat b{font-size:1.35rem}.mast h1{font-size:1.55rem}}
+/* parcours */
+.pastats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.unitband{display:grid;gap:2px;background:var(--ink);color:var(--paper);border-radius:var(--r);padding:12px 16px;margin-top:10px}
+.unitband .eyebrow{color:var(--leaf)}
+.unitband b{font-family:var(--f-display);font-size:1.2rem}
+#pa-nodes{display:grid;gap:14px}
+.node{display:flex;align-items:center;gap:14px;background:none;border:0;padding:0;text-align:left;transform:translateX(var(--x));max-width:calc(100% - var(--x))}
+.node .dot{flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:1.25rem;background:var(--line);color:var(--muted);border-bottom:5px solid rgba(0,0,0,.18)}
+.node.done .dot{background:var(--leaf);color:#18233a}
+.node.current .dot,.node.open .dot{background:var(--ink);color:var(--paper);box-shadow:0 0 0 5px var(--leaf-soft)}
+.node.locked{cursor:default}
+.node .nlabel{display:grid;min-width:0}
+.node:not(.locked):hover .dot{filter:brightness(1.08)}
+.lesson{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;display:grid;gap:18px}
+.lesson.done{text-align:center;justify-items:center}
+.lesson.done .score{font-family:var(--f-display);font-size:3rem;font-weight:800;color:var(--leaf-ink)}
+.lhead{display:flex;align-items:center;gap:12px}
+.lhead .kbd{max-width:40%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xbtn{border:0;background:none;font-size:1.3rem;color:var(--muted);padding:2px 6px}
+.lbody{display:grid;gap:14px;min-width:0}
+.lbody .inf{color:var(--muted);font-size:.95rem}
+.teach{display:grid;gap:10px;line-height:1.6}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.opt{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);border-radius:10px;padding:12px 14px;font-size:1.05rem;font-weight:700}
+.opt .kn{flex:none;width:24px;height:24px;border:1.5px solid var(--line);border-radius:6px;display:grid;place-items:center;font-size:.75rem;color:var(--muted)}
+.opt[aria-pressed="true"]{border-color:var(--leaf);background:var(--leaf-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.bad{border-color:var(--pen);background:var(--pen-soft)}
+.built{min-height:58px;border-bottom:2px solid var(--line);display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;padding-bottom:8px}
+.bank{display:flex;flex-wrap:wrap;gap:8px}
+.tile{border:2px solid var(--line);border-bottom-width:4px;background:var(--card);border-radius:10px;padding:8px 12px;font-size:1.05rem;font-weight:700}
+.tile:disabled{opacity:.35}
+.tile.wide{width:100%;text-align:left}
+.tile[aria-pressed="true"]{border-color:var(--leaf);background:var(--leaf-soft)}
+.tile.matched{opacity:.3;border-color:var(--ok)}
+.tile.shake{border-color:var(--pen);background:var(--pen-soft);animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.match>div{display:grid;gap:8px;align-content:start}
+.lfoot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-radius:10px;margin:0 -6px -6px;padding:12px}
+.lfoot>.btn{margin-left:auto;min-width:9em}
+.lfoot.ok{background:var(--ok-soft);color:var(--ok)}
+.lfoot.accent{background:var(--warn-soft);color:var(--warn)}
+.lfoot.wrong{background:var(--pen-soft);color:var(--pen)}
+.fbtext{display:grid;gap:2px;min-width:0}
+.fbtext .correct{font-family:var(--f-display);font-size:1.2rem;font-weight:700;color:var(--ink)}
 body.nohint .hint{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -160,7 +206,8 @@ body.nohint .hint{display:none}
     </div>
   </header>
   <nav class="tabs" aria-label="Sections">
-    <a href="#today">Aujourd'hui</a>
+    <a href="#path">Parcours</a>
+    <a href="#today">Révision</a>
     <a href="#verbs">Verbes</a>
     <a href="#phrases">Phrases</a>
     <a href="#numbers">Nombres</a>
@@ -168,8 +215,27 @@ body.nohint .hint{display:none}
     <a href="#method">Méthode</a>
   </nav>
 
+  <!-- PATH -->
+  <section class="view" id="v-path">
+    <div id="pa-map" style="display:grid;gap:18px">
+      <div class="panel" style="display:grid;gap:14px">
+        <div><p class="eyebrow">Step by step</p><h2>Ton parcours</h2></div>
+        <p class="small muted">Short lessons: a quick explanation, then exercises. Anything you miss comes back at the end of the lesson. Finished lessons feed your daily Révision.</p>
+        <div class="pastats">
+          <div class="stat"><b id="pa-xp">0</b><span class="small muted">XP</span></div>
+          <div class="stat"><b id="pa-done">0</b><span class="small muted">lessons</span></div>
+          <div class="stat"><b id="pa-streak">0</b><span class="small muted">day streak</span></div>
+        </div>
+        <button class="btn leaf" id="pa-next">Continue</button>
+        <label class="row small muted" style="flex-wrap:nowrap"><input type="checkbox" id="pa-unlock"> Unlock all lessons (to skip what you already know)</label>
+      </div>
+      <div id="pa-nodes"></div>
+    </div>
+    <div id="pa-run"></div>
+  </section>
+
   <!-- TODAY -->
-  <section class="view" id="v-today">
+  <section class="view" id="v-today" hidden>
     <div class="panel" style="display:grid;gap:16px">
       <div>
         <p class="eyebrow">Daily session · about 15 minutes</p>
@@ -844,13 +910,242 @@ function renderHW(){
     const ex=b.closest(".ex"); ex.querySelectorAll("input.blank").forEach(i=>{i.value="";i.classList.remove("ok","accent","wrong");}); ex.querySelectorAll(".fix").forEach(f=>f.remove()); });
 }
 
+/* ---------- parcours (guided lessons) ---------- */
+const MC=(q,opts,a,say)=>({type:"mc",q,opts,a,say});
+const LI=(fr,opts)=>({type:"mc",listen:fr,q:"What do you hear?",opts,a:fr});
+const TY=(q,answers,ph)=>({type:"type",q,answers,ph});
+const TI=(en,fr,extra)=>({type:"tiles",q:en,fr,extra:extra||[]});
+const MA=pairs=>({type:"match",pairs});
+function cMC(v,p){ const V=VERBS[v], f=V.forms[p], who=pick(PERS[p]); const others=shuffle([...new Set(V.forms.filter(x=>x!==f))]).slice(0,3); return MC(`${esc(pronFor(p,f,who))}<span class="blank">&nbsp;</span><span class="inf">${esc(v)} · ${esc(V.en)}</span>`, others.concat(f), f, full(p,f,who)); }
+function cTY(v,p){ const V=VERBS[v], f=V.forms[p], who=pick(PERS[p]); return TY(`${esc(pronFor(p,f,who))}<span class="blank">&nbsp;</span><span class="inf">${esc(v)} · ${esc(V.en)}</span>`, [f, full(p,f,who)], "type the verb"); }
+function cLI(v,p){ const V=VERBS[v], fr=full(p,V.forms[p],PERS[p][0]);
+  const pool=[0,1,2,3,4,5].filter(q=>q!==p && !(V.homo && [2,5].includes(p) && [2,5].includes(q))).map(q=>full(q,V.forms[q],PERS[q][0]));
+  return LI(fr, shuffle([...new Set(pool)]).slice(0,3).concat(fr)); }
+function cPron(v,p){ const f=VERBS[v].forms[p]; return MC(`<span class="blank">&nbsp;</span> ${esc(f)}<span class="inf">Which pronoun fits?</span>`, shuffle(["je","tu","il","nous","vous","ils"].filter(x=>x!==PERS[p][0])).slice(0,3).concat(PERS[p][0]), PERS[p][0], full(p,f,PERS[p][0])); }
+function nNear(n,lo,hi){ const c=[n+1,n-1,n+10,n-10,n+20,n-20,n+2].filter(x=>x>=lo&&x<=hi&&x!==n); return shuffle([...new Set(c)]).slice(0,3); }
+function nMC(n,lo,hi){ return MC(`<span style="font-size:2.4rem">${n}</span><span class="inf">How do you write it?</span>`, nNear(n,lo,hi).map(frNum).concat(frNum(n)), frNum(n), String(n)); }
+function nLI(n,lo,hi){ return LI(String(n), nNear(n,lo,hi).map(String).concat(String(n))); }
+function nTY(n){ return {type:"type", q:`<span style="font-size:2.4rem">${n}</span><span class="inf">Write it in French words</span>`, custom:x=>gradeNumWords(x,n), show:frNum(n), say:String(n), ph:"en lettres"}; }
+function nMA(ns){ return MA(ns.map(n=>[frNum(n),String(n)])); }
+function rnd(lo,hi,k){ const s=new Set(); while(s.size<k) s.add(lo+Math.floor(Math.random()*(hi-lo+1))); return [...s]; }
+function numLesson(lo,hi){ const a=rnd(lo,hi,10); return [nMA(a.slice(0,4)), nMC(a[4],lo,hi), nLI(a[5],lo,hi), nMC(a[6],lo,hi), nLI(a[7],lo,hi), nTY(a[8]), nLI(a[9],lo,hi), nMA(rnd(lo,hi,4)), nTY(rnd(lo,hi,1)[0])]; }
+function persons(k){ return shuffle([0,1,2,3,4,5]).slice(0,k); }
+function conjTable(v){ const V=VERBS[v]; return `<table class="conj" style="max-width:320px">${V.forms.map((f,p)=>{const n=V.ends[p]; return `<tr><td>${esc(pronFor(p,f,PERS[p].join("/")).trim())}</td><td>${esc(f.slice(0,f.length-n))}<span class="end">${esc(f.slice(f.length-n))}</span></td><td style="text-align:right">${hasTTS?`<button data-say="${esc(full(p,f,PERS[p][0]))}" aria-label="Listen">▶</button>`:""}</td></tr>`;}).join("")}</table>`; }
+function conjLesson(v,extra){ const ps=persons(6); return [cMC(v,ps[0]), cMC(v,ps[1]), cPron(v,pick([3,4])), cLI(v,ps[2]), cTY(v,ps[3]), cMC(v,ps[4]), cTY(v,ps[5]), cLI(v,ps[0]), cTY(v,ps[1])].concat(extra||[]); }
+const cards = v => [0,1,2,3,4,5].map(p=>"c|"+v+"|"+p);
+const group = g => PHRASES[g].map((_,i)=>"p|"+g+"|"+i);
+
+const LESSONS=[
+ {id:"pron", unit:"Les bases", title:"Les pronoms", teach:[
+   {h:"Who is doing it?", body:`<table class="conj" style="max-width:340px"><tr><td>je</td><td>I</td></tr><tr><td>tu</td><td>you (one friend)</td></tr><tr><td>il / elle</td><td>he / she</td></tr><tr><td>nous</td><td>we</td></tr><tr><td>vous</td><td>you (polite, or more than one)</td></tr><tr><td>ils / elles</td><td>they (ils = men or mixed, elles = only women)</td></tr></table>`, ex:["je","tu","il","elle","nous","vous","ils","elles"]},
+   {h:"tu or vous?", body:`<p><b>tu</b>: a friend, family, a child.<br><b>vous</b>: your teacher, a waiter, anyone you don't know well, or a group.</p>`}],
+  ex:()=>[MA([["je","I"],["tu","you (friend)"],["il","he"],["elle","she"]]), MC("You talk to your teacher. Which “you”?",["tu","vous","il","nous"],"vous"), MA([["nous","we"],["vous","you (polite)"],["ils","they (m.)"],["elles","they (f.)"]]), MC("Marie and Léa →",["ils","elles","nous","vous"],"elles"), MC("Paul and Marie →",["elles","ils","vous","il"],"ils"), MC("You talk to your best friend.",["vous","tu","elle","je"],"tu"), TY("Type the French for “we”",["nous"]), TY("Type the French for “she”",["elle"]), MC("Alex (a man) →",["elle","il","ils","tu"],"il")]},
+ {id:"parler", unit:"Les bases", title:"Les verbes en -er", seed:cards("parler"), teach:[
+   {h:"parler = to speak", body:`<p>Take <b>parl-</b> (parler minus -er) and add the ending.</p>${conjTable("parler")}`},
+   {h:"Silent endings", body:`<p><b>-e, -es, -ent</b> are not pronounced. <i>parle, parles, parlent</i> all sound like “parl”. Only <b>-ons</b> and <b>-ez</b> are heard.</p><p>Same pattern: travailler, regarder, danser, marcher, jouer, étudier.</p>`, ex:["je parle","tu parles","ils parlent","nous parlons","vous parlez"]}],
+  ex:()=>[cMC("parler",3), cMC("parler",5), cPron("parler",4), MC("Which forms sound the same?",["parle / parles / parlent","parlons / parlez","parle / parlons","parlez / parlent"],"parle / parles / parlent"), cTY("parler",1), TI("They speak French.","Ils parlent français.",["parle","vous"]), cLI("parler",3), cTY("travailler",3), cTY("regarder",4), TI("We work at home.","Nous travaillons chez nous.",["travaillent","je"]), cTY("parler",5)]},
+ {id:"journee", unit:"Les bases", title:"Ma journée", seed:group("la journée (-er)"), teach:[
+   {h:"The times of day", body:`<p><b>le matin</b> morning · <b>à midi</b> at noon · <b>l'après-midi</b> afternoon · <b>le soir</b> evening · <b>la nuit</b> night · <b>minuit</b> midnight</p>`, ex:["le matin","à midi","l'après-midi","le soir"]},
+   {h:"Qu'est-ce que vous faites ?", body:`<p>= What do you do? Answer with an -er verb.</p><p><i>Le matin, j'étudie le français.</i> (je → <b>j'</b> before a vowel)<br><i>À midi, nous mangeons à la cantine.</i> (nous mang<b>e</b>ons keeps the e)<br><i>Le soir, je regarde la télévision.</i></p>`, ex:["Qu'est-ce que vous faites le soir ?","Le soir, je regarde la télévision."]}],
+  ex:()=>[MA([["le matin","morning"],["à midi","at noon"],["le soir","evening"],["minuit","midnight"]]), MC("“In the afternoon” =",["le matin","l'après-midi","à midi","la nuit"],"l'après-midi"), TI("What do you do in the morning?","Qu'est-ce que vous faites le matin ?",["fais","soir"]), MC("I study French →",["Je étudie le français.","J'étudie le français.","J'étudies le français.","Je étudies le français."],"J'étudie le français."), TY("À midi, nous ___ à la cantine. (manger)",["mangeons"]), TI("In the evening, I watch television.","Le soir, je regarde la télévision.",["regardes","matin"]), TY("L'après-midi, je ___ au tennis. (jouer)",["joue"]), LI("Je travaille chez moi.",["Je travaille chez moi.","Je regarde la télé.","Je mange à la cantine.","J'étudie le français."]), TY("Le soir, nous ___ la télévision. (regarder)",["regardons"]), TI("At noon, we eat at the canteen.","À midi, nous mangeons à la cantine.",["mange","soir"])]},
+ {id:"n20", unit:"Les nombres", title:"0 à 20", teach:[
+   {h:"0 to 20", body:`<p>${[...Array(21).keys()].map(n=>`<b>${n}</b> ${frNum(n)}`).join(" · ")}</p><p>17, 18, 19 are “ten-seven”, “ten-eight”, “ten-nine”: dix-sept, dix-huit, dix-neuf.</p>`, ex:["onze","douze","treize","quatorze","quinze","seize"]}],
+  ex:()=>numLesson(0,20)},
+ {id:"n69", unit:"Les nombres", title:"20 à 69", teach:[
+   {h:"The tens", body:`<p><b>20</b> vingt · <b>30</b> trente · <b>40</b> quarante · <b>50</b> cinquante · <b>60</b> soixante</p><p>With 1 you say <b>et un</b>: vingt et un, trente et un. Otherwise use a hyphen: vingt-deux, trente-cinq.</p>`, ex:["vingt et un","trente-deux","quarante-cinq","cinquante-huit","soixante-trois"]}],
+  ex:()=>[MC("21 =",["vingt-un","vingt et un","deux-un","vingt et une"],"vingt et un","21")].concat(numLesson(20,69))},
+ {id:"n100", unit:"Les nombres", title:"70 à 100 · les prix", seed:group("croire + nombres").slice(4), teach:[
+   {h:"70–79: 60 + 10…", body:`<p><b>70</b> soixante-dix · <b>71</b> soixante et onze · <b>72</b> soixante-douze · <b>77</b> soixante-dix-sept</p>`, ex:["soixante-dix","soixante et onze","soixante-douze","soixante-dix-sept"]},
+   {h:"80–99: 4 × 20…", body:`<p><b>80</b> quatre-vingts · <b>81</b> quatre-vingt-un (no “et”, no s) · <b>90</b> quatre-vingt-dix · <b>91</b> quatre-vingt-onze · <b>99</b> quatre-vingt-dix-neuf · <b>100</b> cent</p>`, ex:["quatre-vingts","quatre-vingt-un","quatre-vingt-dix","quatre-vingt-onze","cent"]},
+   {h:"Prices", body:`<p><i>Combien ça coûte ?</i> / <i>C'est combien ?</i> → <i>Ça coûte dix euros.</i> / <i>C'est dix euros.</i></p><p>Liaison: un‿euro (n), deux‿euros (z), dix‿euros (z).</p>`, ex:["Combien ça coûte ?","Ça coûte dix euros."]}],
+  ex:()=>[MC("80 =",["quatre-vingt","quatre-vingts","huitante","quatre-vingt-dix"],"quatre-vingts","80"), MC("71 =",["soixante-onze","soixante et onze","septante et un","soixante-dix-un"],"soixante et onze","71"), TI("How much does it cost?","Combien ça coûte ?",["coûtent","quel"])].concat(numLesson(70,100))},
+ {id:"aller", unit:"Aller", title:"Je vais, tu vas…", seed:cards("aller"), teach:[
+   {h:"aller = to go", body:`<p>Completely irregular. Learn it as a chant: <b>vais, vas, va, allons, allez, vont</b>.</p>${conjTable("aller")}`}],
+  ex:()=>conjLesson("aller",[TI("We are going to Paris.","Nous allons à Paris.",["allez","vont"]), TI("They go to Rome.","Ils vont à Rome.",["va","allons"])])},
+ {id:"lieux", unit:"Aller", title:"à, au, en, chez", seed:group("aller + lieux + transports").slice(0,7), teach:[
+   {h:"Going to a place", body:`<p><b>à</b> + city: à Paris, à Rome<br><b>à la</b> + feminine: à la gare, à la piscine, à la mer<br><b>à l'</b> + vowel: à l'école, à l'université, à l'hôtel<br><b>au</b> (= à + le): au bureau, au restaurant, au cinéma</p>`, ex:["Je vais à la piscine.","Je vais au restaurant.","Je vais à l'université."]},
+   {h:"Countries and people", body:`<p><b>en</b> + feminine country (most end in -e): en France, en Espagne, en Italie<br><b>au</b> + masculine country: au Brésil, au Canada<br><b>chez</b> + a person: chez des amis, chez le dentiste, chez moi</p>`, ex:["Ils vont au Brésil.","Nous allons en Espagne.","Je vais chez des amis."]}],
+  ex:()=>[MC("Je vais ___ restaurant.",["à le","au","à la","en"],"au"), MC("Nous allons ___ piscine.",["au","à la","à l'","en"],"à la"), MC("Ils vont ___ Brésil.",["en","au","à","à la"],"au"), MC("Elle va ___ Espagne.",["au","en","à la","à"],"en"), MC("Tu vas ___ université ?",["à la","au","à l'","en"],"à l'"), TY("Je vais ___ cinéma.",["au"]), MC("Je vais ___ Marseille.",["en","au","à","à la"],"à"), TY("Vous allez ___ Italie ?",["en"]), TI("They are going to friends' place.","Ils vont chez des amis.",["à","au"]), TI("I'm going to the station.","Je vais à la gare.",["au","vas"]), TY("Nous allons ___ mer cet été.",["à la"])]},
+ {id:"transports", unit:"Aller", title:"Où ? Comment ?", seed:group("aller + lieux + transports").slice(7), teach:[
+   {h:"Transport", body:`<p><b>en</b> + transport you sit inside: en bus, en métro, en taxi, en train, en avion, en voiture<br><b>à</b> pied (on foot), <b>à</b> vélo (by bike)</p>`, ex:["Je vais au bureau en métro.","Nous allons à l'école à pied."]},
+   {h:"Asking", body:`<p><i>Où allez-vous ?</i> or <i>Vous allez où ?</i> = Where are you going?<br><i>Comment ?</i> = How? → <i>En train.</i></p>`, ex:["Vous allez où ?","Comment ?","En train."]}],
+  ex:()=>[MC("Je vais au bureau ___ métro.",["à","en","au","de"],"en"), MC("Nous allons à l'école ___ pied.",["en","à","au","de"],"à"), MA([["en avion","by plane"],["à pied","on foot"],["en voiture","by car"],["à vélo","by bike"]]), TI("Where are you going?","Vous allez où ?",["vas","comment"]), MC("“How?” =",["Où ?","Comment ?","Quand ?","Pourquoi ?"],"Comment ?"), TI("I'm going to the airport by taxi.","Je vais à l'aéroport en taxi.",["au","à"]), LI("Ils vont au Brésil en avion.",["Ils vont au Brésil en avion.","Il va au bureau à pied.","Elles vont en Espagne en train.","Nous allons à la gare en taxi."]), TY("– Comment ? – By bus.",["En bus."]), TY("– Où allez-vous ? – I'm going to Marseille.",["Je vais à Marseille."])]},
+ {id:"faire", unit:"Faire", title:"Je fais, tu fais…", seed:cards("faire"), teach:[
+   {h:"faire = to do / to make", body:`${conjTable("faire")}<p>Watch out: <b>vous faites</b> (never “faisez”), <b>ils font</b>, and <b>faisons</b> sounds like “fuh-zon”.</p>`}],
+  ex:()=>conjLesson("faire",[MC("vous ___ (faire)",["faisez","faites","fait","font"],"faites","vous faites"), TI("They do the shopping.","Ils font les courses.",["faisent","fait"])])},
+ {id:"sports", unit:"Faire", title:"Faire du sport", seed:group("faire").slice(0,5), teach:[
+   {h:"faire de + sport", body:`<p>de + le → <b>du</b>: du tennis, du vélo, du football, du jogging, du ski<br><b>de la</b>: de la boxe, de la natation</p><p><i>Qu'est-ce que vous faites comme sport ?</i> → <i>Je fais du tennis.</i></p>`, ex:["Je fais du tennis.","Je fais de la natation.","Qu'est-ce que vous faites comme sport ?"]}],
+  ex:()=>[MC("Je fais ___ tennis.",["de la","du","de le","le"],"du"), MC("Elle fait ___ natation.",["du","de la","de le","la"],"de la"), MA([["la natation","swimming"],["le vélo","cycling"],["la boxe","boxing"],["le basket","basketball"]]), MC("Nous faisons ___ vélo.",["de la","du","le","de"],"du"), TY("Tu fais ___ boxe ?",["de la"]), TI("What do you do for sport?","Qu'est-ce que vous faites comme sport ?",["fais","du"]), TI("I play football and basketball.","Je fais du football et du basket.",["de","la"]), LI("Je fais du jogging.",["Je fais du jogging.","Je fais de la boxe.","Tu fais du vélo.","Il fait du ski."]), TY("Vous aimez le sport ? – Yes, I love sport!",["Oui, j'adore le sport !","Oui, j'aime le sport !"])]},
+ {id:"maison", unit:"Faire", title:"La maison · la météo", seed:group("faire").slice(5), teach:[
+   {h:"Housework", body:`<p><b>faire la cuisine</b> cook · <b>faire le ménage</b> clean the house · <b>faire le lit</b> make the bed · <b>faire la vaisselle</b> do the dishes · <b>faire les courses</b> do the shopping · <b>faire du bricolage</b> do small repairs</p>`, ex:["Je fais la cuisine.","Vous faites le ménage.","Ils font les courses."]},
+   {h:"Weather uses faire too", body:`<p><b>Il fait beau.</b> It's nice. · <b>Il fait froid.</b> It's cold. · <b>Il fait chaud.</b> It's hot.</p>`, ex:["Il fait beau.","Il fait froid."]}],
+  ex:()=>[MA([["la cuisine","cooking"],["le ménage","housework"],["la vaisselle","dishes"],["les courses","shopping"]]), TY("Vous ___ le ménage. (faire)",["faites"]), MC("It's cold.",["Il est froid.","Il fait froid.","Il a froid.","Il fais froid."],"Il fait froid."), TY("We do the dishes.",["Nous faisons la vaisselle."]), TI("She does DIY.","Elle fait du bricolage.",["fais","la"]), TI("When the weather is nice, we go for a walk.","Quand il fait beau, nous faisons une promenade.",["font","froid"]), TY("Tu ___ le lit. (faire)",["fais"]), TY("Les enfants ___ du vélo. (faire)",["font"])]},
+ {id:"vouloir", unit:"Vouloir", title:"Je veux…", seed:cards("vouloir"), teach:[
+   {h:"vouloir = to want", body:`${conjTable("vouloir")}<p>je and tu end in <b>-x</b>, il in <b>-t</b>.</p>`},
+   {h:"vouloir + infinitive", body:`<p>The second verb doesn't change: <i>Je veux <b>sortir</b>. Nous voulons <b>boire</b> un café. Ils veulent <b>dormir</b>.</i></p>`, ex:["Je veux sortir.","Nous voulons boire un café."]}],
+  ex:()=>conjLesson("vouloir",[MC("Ils ___ dormir.",["veut","veulent","voulent","veux"],"veulent","Ils veulent dormir."), TI("I want to go out.","Je veux sortir.",["sors","veut"]), TI("We want to drink a coffee.","Nous voulons boire un café.",["buvons","veulent"])])},
+ {id:"voudrais", unit:"Vouloir", title:"Ne… pas · je voudrais", teach:[
+   {h:"Saying no: ne … pas", body:`<p>Wrap <b>ne … pas</b> around the conjugated verb: <i>Je <b>ne</b> veux <b>pas</b> sortir.</i> The infinitive stays outside.</p>`, ex:["Je ne veux pas sortir.","Ils ne veulent pas dormir."]},
+   {h:"Asking politely", body:`<p>In a shop or café say <b>Je voudrais</b> (I would like), not “je veux”: <i>Je voudrais une baguette.</i><br><i>Vous voulez du sucre ? – Oui, merci. / Non, merci.</i></p>`, ex:["Je voudrais une baguette.","Vous voulez du sucre ?"]}],
+  ex:()=>[MC("Make it negative: Ils veulent dormir.",["Ils ne veulent pas dormir.","Ils veulent ne pas dormir.","Ils ne veulent dormir pas.","Ils pas veulent dormir."],"Ils ne veulent pas dormir."), TI("I don't want to go out.","Je ne veux pas sortir.",["veut","non"]), MC("Polite, in a café:",["Je veux un café.","Je voudrais un café.","Je voulons un café.","Je veut un café."],"Je voudrais un café."), TY("Léa fait un régime, elle ___ grossir.",["ne veut pas"]), TI("Would you like some milk?","Vous voulez du lait ?",["voudrais","la"]), TY("I would like a tea.",["Je voudrais un thé."]), TY("Nous voulons rester ici, nous ___ partir.",["ne voulons pas"]), LI("Je voudrais une baguette.",["Je voudrais une baguette.","Je veux une baguette.","Vous voulez du sucre ?","Je ne veux pas sortir."]), TY("Vous voulez des glaçons ? – No, thank you.",["Non, merci."])]},
+ {id:"pouvoir", unit:"Pouvoir", title:"Je peux…", seed:cards("pouvoir"), teach:[
+   {h:"pouvoir = can / to be able to", body:`${conjTable("pouvoir")}<p>It's vouloir's twin: veux → <b>peux</b>, voulons → <b>pouvons</b>, veulent → <b>peuvent</b>.</p>`},
+   {h:"pouvoir + infinitive", body:`<p><i>Avec un smartphone, je peux <b>prendre</b> des photos, <b>écouter</b> de la musique, <b>téléphoner</b>.</i></p>`, ex:["Je peux prendre des photos.","Ils peuvent prendre des notes."]}],
+  ex:()=>conjLesson("pouvoir",[MC("Twins: voulons → ?",["pouvez","pouvons","peuvons","pouvent"],"pouvons","nous pouvons"), TI("I can take pictures.","Je peux prendre des photos.",["peut","prends"]), TY("Ils ___ prendre des notes. (pouvoir)",["peuvent"])])},
+ {id:"permission", unit:"Pouvoir", title:"Est-ce que je peux… ?", seed:group("vouloir · pouvoir · devoir").slice(5,10), teach:[
+   {h:"Asking permission", body:`<p><i>Est-ce que je peux fumer ici ?</i> – <i>Oui, vous pouvez.</i> / <i>Non, vous ne pouvez pas. C'est interdit.</i> (forbidden)</p><p>In a restaurant: <i>Est-ce que je peux avoir l'addition, s'il vous plaît ?</i></p>`, ex:["Est-ce que je peux fumer ici ?","Non, vous ne pouvez pas fumer ici.","Est-ce que je peux avoir l'addition, s'il vous plaît ?"]}],
+  ex:()=>[TI("Can I smoke here?","Est-ce que je peux fumer ici ?",["peut","pouvez"]), MC("C'est interdit =",["it's allowed","it's forbidden","it's possible","it's open"],"it's forbidden"), TI("No, you can't go out.","Non, vous ne pouvez pas sortir.",["peux","pouvons"]), MC("You want the bill:",["Est-ce que je peux avoir l'addition, s'il vous plaît ?","Je veux l'addition !","Est-ce que je peux avoir la carte ?","Vous pouvez fumer ici."],"Est-ce que je peux avoir l'addition, s'il vous plaît ?"), TY("J'ai du travail, je ___ sortir. (can't)",["ne peux pas"]), TY("Est-ce que nous ___ manger tout de suite ? (pouvoir)",["pouvons"]), TY("Can you repeat, please? (vous)",["Vous pouvez répéter, s'il vous plaît ?","Est-ce que vous pouvez répéter, s'il vous plaît ?","Pouvez-vous répéter, s'il vous plaît ?"]), LI("Est-ce que je peux avoir un verre d'eau ?",["Est-ce que je peux avoir un verre d'eau ?","Est-ce que je peux avoir la carte ?","Est-ce que je peux fumer ici ?","Est-ce que je peux sortir ?"]), TY("Est-ce qu'ils ___ faire une pause ? (pouvoir)",["peuvent"])]},
+ {id:"devoir", unit:"Devoir", title:"Je dois…", seed:cards("devoir").concat(group("vouloir · pouvoir · devoir").slice(10)), teach:[
+   {h:"devoir = must / to have to", body:`${conjTable("devoir")}<p>Pattern <b>-s -s -t</b>. The stem changes: doi- / dev- / doiv-.</p>`},
+   {h:"Obligation", body:`<p><i>Je dois <b>partir</b> à 10 h. Il doit <b>réserver</b> son billet.</i></p><p>For a general rule: <b>On doit</b> = <b>Il faut</b>: <i>On doit respecter la loi. = Il faut respecter la loi.</i></p>`, ex:["Je dois partir à dix heures.","Il faut respecter la loi."]}],
+  ex:()=>conjLesson("devoir",[TI("We have to leave early.","Nous devons partir tôt.",["doivons","doit"]), MC("Il faut respecter la loi =",["On doit respecter la loi.","On veut respecter la loi.","On peut respecter la loi.","Il fait respecter la loi."],"On doit respecter la loi."), TY("Max a mal aux dents, il ___ aller chez le dentiste.",["doit"]), TY("Les passagers ___ enregistrer leurs bagages.",["doivent"])])},
+ {id:"croire", unit:"Croire", title:"Je crois…", seed:cards("croire").concat(group("croire + nombres").slice(0,4)), teach:[
+   {h:"croire = to believe / to think", body:`${conjTable("croire")}<p>i → <b>y</b> in croyons, croyez. <b>ils croient</b> sounds exactly like <i>il croit</i>, but it's written with -ent.</p><p><i>Je crois que oui.</i> = I think so.</p>`}],
+  ex:()=>conjLesson("croire",[MC("ils ___ (croire)",["croyent","croient","croit","croyez"],"croient","ils croient"), TI("They believe it's true.","Ils croient que c'est vrai.",["croyent","croit"]), TY("I think so.",["Je crois que oui."])])},
+ {id:"mix", unit:"Révision", title:"Les six verbes", teach:[
+   {h:"Everything mixed", body:`<p>aller, faire, vouloir, pouvoir, devoir, croire, all shuffled together. Mixing is harder than one verb at a time, which is why it works.</p>`}],
+  ex:()=>{ const out=[]; for(let k=0;k<14;k++){ const v=pick(CORE), p=Math.floor(Math.random()*6); out.push([cTY,cMC,cTY,cLI][k%4](v,p)); } return out; }},
+ {id:"ensemble", unit:"Révision", title:"Je voudrais bien, mais…", teach:[
+   {h:"All together", body:`<p><i>Je vais au cinéma cet après-midi. Tu viens avec moi ?</i><br><i>– Je voudrais bien, mais je ne peux pas : je dois aller chez le dentiste.</i></p><p>vouloir (polite) + pouvoir (negative) + devoir (obligation) in one answer.</p>`, ex:["Je voudrais bien, mais je ne peux pas : je dois aller chez le dentiste."]}],
+  ex:()=>[TI("I'd like to, but I can't.","Je voudrais bien, mais je ne peux pas.",["dois","veux"]), TI("I have to go to the dentist.","Je dois aller chez le dentiste.",["au","vais"]), MC("Tu ___ venir avec moi ? (want)",["peux","veux","dois","vas"],"veux"), MC("Nous ___ partir tôt. (must)",["voulons","pouvons","devons","allons"],"devons"), MC("Est-ce que je ___ fumer ici ? (can)",["veux","dois","peux","fais"],"peux"), MC("Ils ___ au Brésil. (go)",["font","vont","veulent","doivent"],"vont"), MC("Vous ___ du sport ? (do)",["faisez","faites","fait","font"],"faites"), TY("I'm going to the beach this afternoon.",["Je vais à la plage cet après-midi."]), TY("Are you coming with me? (tu)",["Tu viens avec moi ?"]), TY("I can't: I have to go to my aunt's.",["Je ne peux pas : je dois aller chez ma tante.","Je ne peux pas, je dois aller chez ma tante."])]},
+];
+
+function lessonState(id){ return (S.path||{})[id]; }
+function currentIndex(){ const k=LESSONS.findIndex(L=>!lessonState(L.id)); return k<0?LESSONS.length:k; }
+function renderPath(){
+  S.path=S.path||{}; S.xp=S.xp||0;
+  const cur=currentIndex(), done=LESSONS.filter(L=>lessonState(L.id)).length;
+  document.getElementById("pa-xp").textContent=S.xp;
+  document.getElementById("pa-done").textContent=done+"/"+LESSONS.length;
+  const nb=document.getElementById("pa-next");
+  nb.textContent = cur<LESSONS.length ? "Continue: "+LESSONS[cur].title : "Path complete! Practise any lesson";
+  nb.onclick=()=>playLesson(cur<LESSONS.length?cur:Math.floor(Math.random()*LESSONS.length));
+  const offs=[0,36,60,36,0];
+  let html="", unit="", k=0;
+  LESSONS.forEach((L,i)=>{
+    if(L.unit!==unit){ unit=L.unit; k=0; html+=`<div class="unitband"><span class="eyebrow">Unité</span><b>${esc(unit)}</b></div>`; }
+    const st = lessonState(L.id) ? "done" : i===cur ? "current" : (S.unlockAll ? "open" : "locked");
+    html+=`<button class="node ${st}" style="--x:${offs[k%5]}px" data-l="${i}" ${st==="locked"?'aria-disabled="true"':""}><span class="dot">${st==="done"?"✓":st==="locked"?"🔒":i+1}</span><span class="nlabel"><b>${esc(L.title)}</b><span class="small muted">${st==="done"?"Done · tap to practise":st==="current"?"Start here":st==="locked"?"Locked":"Open"}</span></span></button>`;
+    k++;
+  });
+  document.getElementById("pa-nodes").innerHTML=html;
+  document.querySelectorAll("#pa-nodes .node").forEach(b=>b.onclick=()=>{ if(b.classList.contains("locked")){ b.querySelector(".small").textContent="Finish the lessons above first"; return; } playLesson(+b.dataset.l); });
+}
+let pathActive=false;
+function playLesson(idx){
+  const L=LESSONS[idx], host=document.getElementById("pa-run"), map=document.getElementById("pa-map");
+  map.hidden=true; pathActive=true; window.scrollTo(0,0);
+  const steps=L.teach.map(t=>Object.assign({type:"teach"},t)).concat(L.ex());
+  const nEx=steps.filter(s=>s.type!=="teach").length; let i=0, good=0, firstWrong=0;
+  function exit(){ pathActive=false; host.innerHTML=""; map.hidden=false; renderPath(); }
+  function frame(body, btnLabel, btnDisabled){
+    host.innerHTML=`<div class="lesson"><div class="lhead"><button class="xbtn" id="l-x" aria-label="Leave lesson">✕</button><div class="progress" style="flex:1"><div style="width:${Math.round(100*good/nEx)}%"></div></div><span class="kbd">${esc(L.title)}</span></div>
+      <div class="lbody">${body}</div><div class="lfoot" id="l-foot"><button class="btn leaf" id="l-go" ${btnDisabled?"disabled":""}>${btnLabel}</button></div></div>`;
+    host.querySelector("#l-x").onclick=exit;
+    return host.querySelector("#l-go");
+  }
+  function feedback(res, s){
+    const foot=host.querySelector("#l-foot");
+    const correct = s.type==="tiles"? s.fr : s.type==="mc"? s.a : s.show || s.answers[0];
+    const say = s.type==="tiles"? s.fr : s.type==="mc"? (s.listen || s.say) : (s.say || (s.answers&&s.answers[0]));
+    if(res==="wrong"){ if(!s.retry) firstWrong++; steps.push(Object.assign({},s,{retry:true})); } else good++;
+    const cls = res==="ok"?"ok":res==="accent"?"accent":"wrong";
+    const msg = res==="ok"? pick(["Correct!","Très bien !","Parfait !","Bravo !","Exactement !"]) : res==="accent"? "Almost! Check the accents:" : "Correct answer:";
+    foot.className="lfoot "+cls;
+    foot.innerHTML=`<div class="fbtext"><b>${msg}</b>${res==="ok"?"":`<span class="correct">${esc(correct)}</span>`}${res==="wrong"?`<span class="small">This one comes back at the end.</span>`:""}</div><button class="btn ${res==="wrong"?"":"leaf"}" id="l-next">Continue</button>`;
+    if(say && S.audio) speak(say);
+    const n=foot.querySelector("#l-next"); n.focus(); n.onclick=()=>{ i++; render(); };
+  }
+  function render(){
+    const s=steps[i]; if(!s) return finish();
+    if(s.type==="teach"){
+      const go=frame(`<span class="tag new">Learn</span><h2>${esc(s.h)}</h2><div class="teach">${s.body}</div>${s.ex?`<div class="row">${s.ex.map(x=>sayBtn(x,esc(x))).join("")}</div>`:""}`,"Continue");
+      go.focus(); go.onclick=()=>{ i++; render(); }; return;
+    }
+    if(s.type==="mc"){
+      const opts=shuffle(s.opts.slice());
+      const top = s.listen ? `<div class="row">${sayBtn(s.listen,"Play")} <button type="button" class="speak" data-say="${esc(s.listen)}" data-slow>Slowly</button></div>` : "";
+      const go=frame(`${s.retry?'<span class="tag new">Try again</span>':""}<div class="prompt">${s.listen?"🎧 What do you hear?":s.q}</div>${top}<div class="opts">${opts.map((o,k)=>`<button class="opt" data-k="${k}"><span class="kn">${k+1}</span>${esc(o)}</button>`).join("")}</div>`,"Check",true);
+      let chosen=null;
+      host.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ host.querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); chosen=opts[+b.dataset.k]; go.disabled=false; });
+      if(s.listen) setTimeout(()=>speak(s.listen),200);
+      go.onclick=()=>{ host.querySelectorAll(".opt").forEach(x=>{ x.disabled=true; if(opts[+x.dataset.k]===s.a) x.classList.add("right"); else if(x.getAttribute("aria-pressed")==="true") x.classList.add("bad"); }); feedback(chosen===s.a?"ok":"wrong", s); };
+      return;
+    }
+    if(s.type==="type"){
+      const go=frame(`${s.retry?'<span class="tag new">Try again</span>':""}<div class="prompt">${s.q}</div><form id="l-form" autocomplete="off"><input class="answer" id="l-in" placeholder="${esc(s.ph||"en français…")}" autocapitalize="off" autocorrect="off" spellcheck="false"></form><div class="accents">${"é è ê à â ç ù û î ô ë ï œ".split(" ").map(c=>`<button type="button" data-ch="${c}">${c}</button>`).join("")}</div>`,"Check",true);
+      const inp=host.querySelector("#l-in"); inp.focus();
+      inp.oninput=()=>go.disabled=!inp.value.trim();
+      host.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{ const a=inp.selectionStart??inp.value.length, e=inp.selectionEnd??a; inp.value=inp.value.slice(0,a)+b.dataset.ch+inp.value.slice(e); inp.focus(); inp.setSelectionRange(a+1,a+1); go.disabled=false; });
+      let doneCheck=false;
+      const check=()=>{ if(doneCheck||!inp.value.trim()) return; doneCheck=true; inp.readOnly=true; feedback(s.custom? s.custom(inp.value) : grade(inp.value, s.answers), s); };
+      host.querySelector("#l-form").onsubmit=e=>{e.preventDefault(); if(doneCheck){ host.querySelector("#l-next")?.click(); } else check(); };
+      go.onclick=check; return;
+    }
+    if(s.type==="tiles"){
+      const tokens=s.fr.split(" ").filter(t=>!/^[?!.:;]$/.test(t)).map(t=>t.replace(/[.!]$/,""));
+      const bank=shuffle(tokens.concat(s.extra).map((t,k)=>({t,k,used:false})));
+      const built=[];
+      const go=frame(`${s.retry?'<span class="tag new">Try again</span>':""}<span class="inf">Build the French sentence</span><div class="prompt">${esc(s.q)}</div><div class="built" id="l-built"></div><div class="bank" id="l-bank"></div>`,"Check",true);
+      function draw(){
+        host.querySelector("#l-built").innerHTML=built.map((b,j)=>`<button class="tile" data-j="${j}">${esc(b.t)}</button>`).join("");
+        host.querySelector("#l-bank").innerHTML=bank.map((b,j)=>`<button class="tile" data-b="${j}" ${b.used?"disabled":""}>${esc(b.t)}</button>`).join("");
+        host.querySelectorAll("[data-j]").forEach(x=>x.onclick=()=>{ const b=built.splice(+x.dataset.j,1)[0]; b.used=false; draw(); });
+        host.querySelectorAll("[data-b]").forEach(x=>x.onclick=()=>{ const b=bank[+x.dataset.b]; b.used=true; built.push(b); if(hasTTS&&S.audio) speak(b.t); draw(); });
+        go.disabled=!built.length;
+      }
+      draw();
+      go.onclick=()=>{ host.querySelectorAll(".tile").forEach(t=>t.disabled=true); feedback(norm(built.map(b=>b.t).join(" "))===norm(tokens.join(" "))?"ok":"wrong", s); };
+      return;
+    }
+    if(s.type==="match"){
+      const L1=shuffle(s.pairs.map(p=>p[0])), R1=shuffle(s.pairs.map(p=>p[1]));
+      const go=frame(`<span class="inf">Tap the matching pairs</span><div class="match"><div>${L1.map(x=>`<button class="tile wide" data-l="${esc(x)}">${esc(x)}</button>`).join("")}</div><div>${R1.map(x=>`<button class="tile wide" data-r="${esc(x)}">${esc(x)}</button>`).join("")}</div></div>`,"Check",true);
+      let selL=null, selR=null, left=s.pairs.length, miss=0;
+      const tryPair=()=>{ if(!selL||!selR) return; const l=selL.dataset.l, r=selR.dataset.r;
+        if(s.pairs.some(p=>p[0]===l&&p[1]===r)){ [selL,selR].forEach(x=>{x.classList.add("matched");x.disabled=true;x.setAttribute("aria-pressed","false");}); if(hasTTS&&S.audio&&!/^\d+$/.test(l)) speak(l); left--; }
+        else { miss++; [selL,selR].forEach(x=>{x.classList.add("shake");x.setAttribute("aria-pressed","false");setTimeout(()=>x.classList.remove("shake"),400);}); }
+        selL=selR=null; if(!left){ go.disabled=false; go.textContent="Continue"; go.onclick=()=>{ good++; if(miss>1) firstWrong++; i++; render(); }; go.focus(); } };
+      host.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>{ host.querySelectorAll("[data-l]").forEach(x=>x.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); selL=b; if(hasTTS&&S.audio&&!/^\d+$/.test(b.dataset.l)) speak(b.dataset.l); tryPair(); });
+      host.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{ host.querySelectorAll("[data-r]").forEach(x=>x.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); selR=b; tryPair(); });
+      return;
+    }
+  }
+  function finish(){
+    pathActive=false;
+    const acc=Math.round(100*(nEx-firstWrong)/nEx), xp=10+(firstWrong===0?5:0);
+    const first=!lessonState(L.id);
+    S.path[L.id]={done:true,best:Math.max(acc,(lessonState(L.id)||{}).best||0)}; S.xp=(S.xp||0)+xp;
+    (L.seed||[]).forEach(id=>{ if(!S.cards[id]) S.cards[id]={box:1,due:dayNum()+1,r:1,w:0}; });
+    const t=todayStr(), y=todayStr(new Date(Date.now()-864e5)); if(S.lastDay!==t){ S.streak=(S.lastDay===y?S.streak:0)+1; S.lastDay=t; }
+    save();
+    const nxt=idx+1<LESSONS.length?idx+1:null;
+    host.innerHTML=`<div class="lesson done"><span class="eyebrow">Leçon terminée</span><span class="score">+${xp} XP</span><p>${acc}% right first time${firstWrong===0?" · perfect lesson bonus":""}.</p>
+      ${first&&(L.seed||[]).length?`<p class="small muted">${L.seed.length} new cards from this lesson join your daily Révision from tomorrow.</p>`:""}
+      <div class="row" style="justify-content:center">${nxt!==null?`<button class="btn leaf" id="l-nextl">Next: ${esc(LESSONS[nxt].title)}</button>`:""}<button class="btn ghost" id="l-back">Back to the path</button></div></div>`;
+    host.querySelector("#l-back").onclick=exit;
+    const nb=host.querySelector("#l-nextl"); if(nb){ nb.focus(); nb.onclick=()=>playLesson(nxt); }
+  }
+  render();
+}
+document.addEventListener("keydown", e=>{
+  if(!pathActive) return; const host=document.getElementById("pa-run");
+  if(e.target.tagName==="INPUT") return;
+  if(/^[1-4]$/.test(e.key)){ const o=host.querySelectorAll(".opt:not(:disabled)")[+e.key-1]; if(o){ o.click(); e.preventDefault(); } }
+  if(e.key==="Enter"){ const b=host.querySelector("#l-next")||host.querySelector("#l-go:not(:disabled)"); if(b && document.activeElement!==b){ b.click(); e.preventDefault(); } }
+});
+document.getElementById("pa-unlock").onchange=e=>{ S.unlockAll=e.target.checked; save(); renderPath(); };
+document.getElementById("pa-unlock").checked=!!S.unlockAll;
+
+
 /* ---------- router & init ---------- */
-const VIEWS=["today","verbs","phrases","numbers","homework","method"];
+const VIEWS=["path","today","verbs","phrases","numbers","homework","method"];
 function route(){
-  const h=(location.hash||"#today").slice(1); const v=VIEWS.includes(h)?h:"today";
+  const h=(location.hash||"#path").slice(1); const v=VIEWS.includes(h)?h:"path";
   VIEWS.forEach(x=>document.getElementById("v-"+x).hidden = x!==v);
   document.querySelectorAll(".tabs a").forEach(a=>a.setAttribute("aria-current", a.getAttribute("href")==="#"+v?"page":"false"));
   if(v==="today") refreshToday();
+  if(v==="path"){ renderPath(); const alive=S.lastDay===todayStr()||S.lastDay===todayStr(new Date(Date.now()-864e5)); document.getElementById("pa-streak").textContent=alive?S.streak:0; }
 }
 window.addEventListener("hashchange", route);
 document.getElementById("start-today").onclick=startToday;
