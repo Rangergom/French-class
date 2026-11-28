@@ -148,6 +148,7 @@ details.page{min-width:0}
 .misslist div{padding:6px 10px;background:var(--pen-soft);border-radius:6px}
 .misslist b{color:var(--ink)}
 @media (max-width:520px){.prompt{font-size:1.4rem}.stats{grid-template-columns:repeat(3,1fr)}.stat b{font-size:1.35rem}.mast h1{font-size:1.55rem}}
+body.nohint .hint{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -183,6 +184,7 @@ details.page{min-width:0}
       <div class="row">
         <button class="btn leaf" id="start-today">Start session</button>
         <label class="row small"><input type="checkbox" id="opt-audio"> Play the French aloud after each answer</label>
+        <label class="row small"><input type="checkbox" class="opt-hint" id="opt-hint"> Hide the French verb in English → French questions</label>
       </div>
     </div>
     <div id="today-run"></div>
@@ -207,6 +209,7 @@ details.page{min-width:0}
         <button class="btn ghost" data-drill="table">Full-table test</button>
         <button class="btn ghost" data-drill="meaning">English → French</button>
       </div>
+      <label class="row small"><input type="checkbox" class="opt-hint" id="opt-hint2"> Hide the French verb in English → French questions</label>
       <p class="small muted">The full-table test is what a teacher usually asks: “Conjugate <i>devoir</i>.” Do it from memory, no peeking.</p>
     </div>
     <div id="verb-run"></div>
@@ -611,7 +614,7 @@ function meaningItem(v,p){
   const V=VERBS[v], form=V.forms[p], who=pick(PERS[p]);
   const enP={il:"he",elle:"she",ils:"they (m.)",elles:"they (f.)"}[who]||PERS_EN[p];
   return {id:"c|"+v+"|"+p, tag:"en → fr",
-    html:`<div class="prompt">${esc(enP)} · ${esc(V.en.split(" / ")[0].replace(/^to /,""))}<span class="inf">Write pronoun + verb (${esc(v)})</span></div>`,
+    html:`<div class="prompt">${esc(enP)} · ${esc(V.en.split(" / ")[0].replace(/^to /,""))}<span class="inf">Write pronoun + verb<span class="hint"> (${esc(v)})</span></span></div>`,
     answers:[full(p,form,who)], show:full(p,form,who), say:full(p,form,who), ph:"e.g. je dois"};
 }
 function phraseItem(g,i){
@@ -853,6 +856,10 @@ window.addEventListener("hashchange", route);
 document.getElementById("start-today").onclick=startToday;
 const oa=document.getElementById("opt-audio"); oa.checked=S.audio&&hasTTS; oa.disabled=!hasTTS; oa.onchange=()=>{S.audio=oa.checked; save();};
 const oe=document.getElementById("opt-er"); oe.checked=S.er; oe.onchange=()=>{S.er=oe.checked; save(); refreshToday();};
+const hintBoxes=document.querySelectorAll(".opt-hint");
+function applyHint(){ document.body.classList.toggle("nohint", !!S.hideHint); hintBoxes.forEach(b=>b.checked=!!S.hideHint); }
+hintBoxes.forEach(b=>b.onchange=()=>{ S.hideHint=b.checked; save(); applyHint(); });
+applyHint();
 document.querySelectorAll("[data-drill]").forEach(b=>b.onclick=()=>drill(b.dataset.drill));
 document.getElementById("corrections").innerHTML=CORRECTIONS.map(([a,b])=>a.startsWith("✓")?`<li>${esc(a)} → ${b}</li>`:`<li><s>${esc(a)}</s> → ${b}</li>`).join("");
 if(!hasTTS) document.getElementById("today-msg").textContent+=" (Audio isn't available in this browser, so listening drills are skipped.)";
