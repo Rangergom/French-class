@@ -1036,7 +1036,7 @@ const EN={
   "Est-ce que nous ___ manger tout de suite ? (pouvoir)":"Can we eat right away?",
   "Est-ce que je peux avoir un verre d'eau ?":"Can I have a glass of water?",
   "Est-ce qu'ils ___ faire une pause ? (pouvoir)":"Can they take a break?",
-  "Il faut respecter la loi =":"You have to respect the law.",
+  "Which sentence means the same as “Il faut respecter la loi”?":"You have to respect the law.",
   "Max a mal aux dents, il ___ aller chez le dentiste.":"Max has toothache, he has to go to the dentist.",
   "Les passagers ___ enregistrer leurs bagages.":"The passengers must check in their luggage.",
   "Tu ___ venir avec moi ? (want)":"Do you want to come with me?",
@@ -1044,7 +1044,7 @@ const EN={
   "Est-ce que je ___ fumer ici ? (can)":"Can I smoke here?",
   "Ils ___ au Brésil. (go)":"They're going to Brazil.",
   "Vous ___ du sport ? (do)":"Do you do any sport?",
-  "C'est interdit =":"It's forbidden.",
+  "What does “C'est interdit” mean?":"It's forbidden.",
   "Je voudrais un café.":"I would like a coffee.",
   "Est-ce que je peux avoir l'addition, s'il vous plaît ?":"Can I have the bill, please?",
 };
@@ -1074,9 +1074,9 @@ const WHY={
   "Type the French for “we”":"we = <b>nous</b> (vous = you, polite or plural).",
   "Type the French for “she”":"she = <b>elle</b> (he = il).",
   "Which forms sound the same?":"-e, -es and -ent are silent, so <b>parle / parles / parlent</b> all sound like “parl”. Only -ons and -ez are heard.",
-  "C'est interdit =":"<b>interdit</b> = forbidden, like a no-smoking sign.",
-  "“How?” =":"<b>Comment ?</b> = how. Où = where, Quand = when, Pourquoi = why.",
-  "“In the afternoon” =":"<b>l'après-midi</b> = after (après) noon (midi).",
+  "What does “C'est interdit” mean?":"<b>interdit</b> = forbidden, like a no-smoking sign.",
+  "How do you say “How?” in French?":"<b>Comment ?</b> = how. Où = where, Quand = when, Pourquoi = why.",
+  "How do you say “in the afternoon”?":"<b>l'après-midi</b> = after (après) noon (midi).",
   "Polite, in a café:":"<b>Je voudrais</b> (I would like) is the polite form. “Je veux” sounds like a demand.",
   "“In the evening” =":"<b>le soir</b> = the evening.",
 };
@@ -1200,13 +1200,13 @@ const LESSONS=[
  {id:"journee", unit:"Les bases", title:"Ma journée", seed:group("la journée (-er)"), teach:[
    {h:"The times of day", body:`<p><b>le matin</b> morning · <b>à midi</b> at noon · <b>l'après-midi</b> afternoon · <b>le soir</b> evening · <b>la nuit</b> night · <b>minuit</b> midnight</p>`, ex:["le matin","à midi","l'après-midi","le soir"]},
    {h:"Qu'est-ce que vous faites ?", body:`<p>= What do you do? Answer with an -er verb.</p><p><i>Le matin, j'étudie le français.</i> (je → <b>j'</b> before a vowel)<br><i>À midi, nous mangeons à la cantine.</i> (nous mang<b>e</b>ons keeps the e)<br><i>Le soir, je regarde la télévision.</i></p>`, ex:["Qu'est-ce que vous faites le soir ?","Le soir, je regarde la télévision."]}],
-  ex:()=>[MA([["le matin","morning"],["à midi","at noon"],["le soir","evening"],["minuit","midnight"]]), MC("“In the afternoon” =",["le matin","l'après-midi","à midi","la nuit"],"l'après-midi"), TI("What do you do in the morning?","Qu'est-ce que vous faites le matin ?",["fais","soir"]), MC("I study French →",["Je étudie le français.","J'étudie le français.","J'étudies le français.","Je étudies le français."],"J'étudie le français."), TY("À midi, nous ___ à la cantine. (manger)",["mangeons"]), TI("In the evening, I watch television.","Le soir, je regarde la télévision.",["regardes","matin"]), TY("L'après-midi, je ___ au tennis. (jouer)",["joue"]), LI("Je travaille chez moi.",["Je travaille chez moi.","Je regarde la télé.","Je mange à la cantine.","J'étudie le français."]), TY("Le soir, nous ___ la télévision. (regarder)",["regardons"]), TI("At noon, we eat at the canteen.","À midi, nous mangeons à la cantine.",["mange","soir"])]},
+  ex:()=>[MA([["le matin","morning"],["à midi","at noon"],["le soir","evening"],["minuit","midnight"]]), MC("How do you say “in the afternoon”?",["le matin","l'après-midi","à midi","la nuit"],"l'après-midi"), TI("What do you do in the morning?","Qu'est-ce que vous faites le matin ?",["fais","soir"]), MC("I study French →",["Je étudie le français.","J'étudie le français.","J'étudies le français.","Je étudies le français."],"J'étudie le français."), TY("À midi, nous ___ à la cantine. (manger)",["mangeons"]), TI("In the evening, I watch television.","Le soir, je regarde la télévision.",["regardes","matin"]), TY("L'après-midi, je ___ au tennis. (jouer)",["joue"]), LI("Je travaille chez moi.",["Je travaille chez moi.","Je regarde la télé.","Je mange à la cantine.","J'étudie le français."]), TY("Le soir, nous ___ la télévision. (regarder)",["regardons"]), TI("At noon, we eat at the canteen.","À midi, nous mangeons à la cantine.",["mange","soir"])]},
  {id:"n20", unit:"Les nombres", title:"0 à 20", teach:[
    {h:"0 to 20", body:`<p>${[...Array(21).keys()].map(n=>`<b>${n}</b> ${frNum(n)}`).join(" · ")}</p><p>17, 18, 19 are “ten-seven”, “ten-eight”, “ten-nine”: dix-sept, dix-huit, dix-neuf.</p>`, ex:["onze","douze","treize","quatorze","quinze","seize"]}],
   ex:()=>numLesson(0,20)},
  {id:"n69", unit:"Les nombres", title:"20 à 69", teach:[
    {h:"The tens", body:`<p><b>20</b> vingt · <b>30</b> trente · <b>40</b> quarante · <b>50</b> cinquante · <b>60</b> soixante</p><p>With 1 you say <b>et un</b>: vingt et un, trente et un. Otherwise use a hyphen: vingt-deux, trente-cinq.</p>`, ex:["vingt et un","trente-deux","quarante-cinq","cinquante-huit","soixante-trois"]}],
-  ex:()=>[MC("21 =",["vingt-un","vingt et un","deux-un","vingt et une"],"vingt et un","21")].concat(numLesson(20,69))},
+  ex:()=>[MC("How do you write 21 in French?",["vingt-un","vingt et un","deux-un","vingt et une"],"vingt et un","21")].concat(numLesson(20,69))},
  {id:"aller", unit:"Aller", title:"Je vais, tu vas…", seed:cards("aller"), teach:[
    {h:"aller = to go", body:`<p>Completely irregular. Learn it as a chant: <b>vais, vas, va, allons, allez, vont</b>.</p>${conjTable("aller")}`}],
   ex:()=>conjLesson("aller",[TI("We are going to Paris.","Nous allons à Paris.",["allez","vont"]), TI("They go to Rome.","Ils vont à Rome.",["va","allons"])])},
@@ -1217,7 +1217,7 @@ const LESSONS=[
  {id:"transports", unit:"Aller", title:"Où ? Comment ?", seed:group("aller + lieux + transports").slice(7), teach:[
    {h:"Transport", body:`<p><b>en</b> + transport you sit inside: en bus, en métro, en taxi, en train, en avion, en voiture<br><b>à</b> pied (on foot), <b>à</b> vélo (by bike)</p>`, ex:["Je vais au bureau en métro.","Nous allons à l'école à pied."]},
    {h:"Asking", body:`<p><i>Où allez-vous ?</i> or <i>Vous allez où ?</i> = Where are you going?<br><i>Comment ?</i> = How? → <i>En train.</i></p>`, ex:["Vous allez où ?","Comment ?","En train."]}],
-  ex:()=>[MC("Je vais au bureau ___ métro.",["à","en","au","de"],"en"), MC("Nous allons à l'école ___ pied.",["en","à","au","de"],"à"), MA([["en avion","by plane"],["à pied","on foot"],["en voiture","by car"],["à vélo","by bike"]]), TI("Where are you going?","Vous allez où ?",["vas","comment"]), MC("“How?” =",["Où ?","Comment ?","Quand ?","Pourquoi ?"],"Comment ?"), TI("I'm going to the airport by taxi.","Je vais à l'aéroport en taxi.",["au","à"]), LI("Ils vont au Brésil en avion.",["Ils vont au Brésil en avion.","Il va au bureau à pied.","Elles vont en Espagne en train.","Nous allons à la gare en taxi."]), TY("– Comment ? – By bus.",["En bus."]), TY("– Où allez-vous ? – I'm going to Marseille.",["Je vais à Marseille."])]},
+  ex:()=>[MC("Je vais au bureau ___ métro.",["à","en","au","de"],"en"), MC("Nous allons à l'école ___ pied.",["en","à","au","de"],"à"), MA([["en avion","by plane"],["à pied","on foot"],["en voiture","by car"],["à vélo","by bike"]]), TI("Where are you going?","Vous allez où ?",["vas","comment"]), MC("How do you say “How?” in French?",["Où ?","Comment ?","Quand ?","Pourquoi ?"],"Comment ?"), TI("I'm going to the airport by taxi.","Je vais à l'aéroport en taxi.",["au","à"]), LI("Ils vont au Brésil en avion.",["Ils vont au Brésil en avion.","Il va au bureau à pied.","Elles vont en Espagne en train.","Nous allons à la gare en taxi."]), TY("– Comment ? – By bus.",["En bus."]), TY("– Où allez-vous ? – I'm going to Marseille.",["Je vais à Marseille."])]},
  {id:"faire", unit:"Faire", title:"Je fais, tu fais…", seed:cards("faire"), teach:[
    {h:"faire = to do / to make", body:`${conjTable("faire")}<p>Watch out: <b>vous faites</b> (never “faisez”), <b>ils font</b>, and <b>faisons</b> sounds like “fuh-zon”.</p>`}],
   ex:()=>conjLesson("faire",[MC("vous ___ (faire)",["faisez","faites","fait","font"],"faites","vous faites"), TI("They do the shopping.","Ils font les courses.",["faisent","fait"])])},
@@ -1242,11 +1242,11 @@ const LESSONS=[
   ex:()=>conjLesson("pouvoir",[MC("Twins: voulons → ?",["pouvez","pouvons","peuvons","pouvent"],"pouvons","nous pouvons"), TI("I can take pictures.","Je peux prendre des photos.",["peut","prends"]), TY("Ils ___ prendre des notes. (pouvoir)",["peuvent"])])},
  {id:"permission", unit:"Pouvoir", title:"Est-ce que je peux… ?", seed:group("vouloir · pouvoir · devoir").slice(5,10), teach:[
    {h:"Asking permission", body:`<p><i>Est-ce que je peux fumer ici ?</i> – <i>Oui, vous pouvez.</i> / <i>Non, vous ne pouvez pas. C'est interdit.</i> (forbidden)</p><p>In a restaurant: <i>Est-ce que je peux avoir l'addition, s'il vous plaît ?</i></p>`, ex:["Est-ce que je peux fumer ici ?","Non, vous ne pouvez pas fumer ici.","Est-ce que je peux avoir l'addition, s'il vous plaît ?"]}],
-  ex:()=>[TI("Can I smoke here?","Est-ce que je peux fumer ici ?",["peut","pouvez"]), MC("C'est interdit =",["it's allowed","it's forbidden","it's possible","it's open"],"it's forbidden"), TI("No, you can't go out.","Non, vous ne pouvez pas sortir.",["peux","pouvons"]), MC("You want the bill:",["Est-ce que je peux avoir l'addition, s'il vous plaît ?","Je veux l'addition !","Est-ce que je peux avoir la carte ?","Vous pouvez fumer ici."],"Est-ce que je peux avoir l'addition, s'il vous plaît ?"), TY("J'ai du travail, je ___ sortir. (can't)",["ne peux pas"]), TY("Est-ce que nous ___ manger tout de suite ? (pouvoir)",["pouvons"]), TY("Can you repeat, please? (vous)",["Vous pouvez répéter, s'il vous plaît ?","Est-ce que vous pouvez répéter, s'il vous plaît ?","Pouvez-vous répéter, s'il vous plaît ?"]), LI("Est-ce que je peux avoir un verre d'eau ?",["Est-ce que je peux avoir un verre d'eau ?","Est-ce que je peux avoir la carte ?","Est-ce que je peux fumer ici ?","Est-ce que je peux sortir ?"]), TY("Est-ce qu'ils ___ faire une pause ? (pouvoir)",["peuvent"])]},
+  ex:()=>[TI("Can I smoke here?","Est-ce que je peux fumer ici ?",["peut","pouvez"]), MC("What does “C'est interdit” mean?",["it's allowed","it's forbidden","it's possible","it's open"],"it's forbidden"), TI("No, you can't go out.","Non, vous ne pouvez pas sortir.",["peux","pouvons"]), MC("You want the bill:",["Est-ce que je peux avoir l'addition, s'il vous plaît ?","Je veux l'addition !","Est-ce que je peux avoir la carte ?","Vous pouvez fumer ici."],"Est-ce que je peux avoir l'addition, s'il vous plaît ?"), TY("J'ai du travail, je ___ sortir. (can't)",["ne peux pas"]), TY("Est-ce que nous ___ manger tout de suite ? (pouvoir)",["pouvons"]), TY("Can you repeat, please? (vous)",["Vous pouvez répéter, s'il vous plaît ?","Est-ce que vous pouvez répéter, s'il vous plaît ?","Pouvez-vous répéter, s'il vous plaît ?"]), LI("Est-ce que je peux avoir un verre d'eau ?",["Est-ce que je peux avoir un verre d'eau ?","Est-ce que je peux avoir la carte ?","Est-ce que je peux fumer ici ?","Est-ce que je peux sortir ?"]), TY("Est-ce qu'ils ___ faire une pause ? (pouvoir)",["peuvent"])]},
  {id:"devoir", unit:"Devoir", title:"Je dois…", seed:cards("devoir").concat(group("vouloir · pouvoir · devoir").slice(10)), teach:[
    {h:"devoir = must / to have to", body:`${conjTable("devoir")}<p>Pattern <b>-s -s -t</b>. The stem changes: doi- / dev- / doiv-.</p>`},
    {h:"Obligation", body:`<p><i>Je dois <b>partir</b> à 10 h. Il doit <b>réserver</b> son billet.</i></p><p>For a general rule: <b>On doit</b> = <b>Il faut</b>: <i>On doit respecter la loi. = Il faut respecter la loi.</i></p>`, ex:["Je dois partir à dix heures.","Il faut respecter la loi."]}],
-  ex:()=>conjLesson("devoir",[TI("We have to leave early.","Nous devons partir tôt.",["doivons","doit"]), MC("Il faut respecter la loi =",["On doit respecter la loi.","On veut respecter la loi.","On peut respecter la loi.","Il fait respecter la loi."],"On doit respecter la loi."), TY("Max a mal aux dents, il ___ aller chez le dentiste.",["doit"]), TY("Les passagers ___ enregistrer leurs bagages.",["doivent"])])},
+  ex:()=>conjLesson("devoir",[TI("We have to leave early.","Nous devons partir tôt.",["doivons","doit"]), MC("Which sentence means the same as “Il faut respecter la loi”?",["On doit respecter la loi.","On veut respecter la loi.","On peut respecter la loi.","Il fait respecter la loi."],"On doit respecter la loi."), TY("Max a mal aux dents, il ___ aller chez le dentiste.",["doit"]), TY("Les passagers ___ enregistrer leurs bagages.",["doivent"])])},
  {id:"croire", unit:"Croire", title:"Je crois…", seed:cards("croire").concat(group("croire + nombres").slice(0,4)), teach:[
    {h:"croire = to believe / to think", body:`${conjTable("croire")}<p>i → <b>y</b> in croyons, croyez. <b>ils croient</b> sounds exactly like <i>il croit</i>, but it's written with -ent.</p><p><i>Je crois que oui.</i> = I think so.</p>`}],
   ex:()=>conjLesson("croire",[MC("ils ___ (croire)",["croyent","croient","croit","croyez"],"croient","ils croient"), TI("They believe it's true.","Ils croient que c'est vrai.",["croyent","croit"]), TY("I think so.",["Je crois que oui."])])},
