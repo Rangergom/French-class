@@ -1024,12 +1024,12 @@ function renderPath(){
   let html="", unit="", k=0;
   LESSONS.forEach((L,i)=>{
     if(L.unit!==unit){ unit=L.unit; k=0; html+=`<div class="unitband"><span class="eyebrow">Unité</span><b>${esc(unit)}</b></div>`; }
-    const st = lessonState(L.id) ? "done" : i===cur ? "current" : (S.unlockAll ? "open" : "locked");
-    html+=`<button class="node ${st}" style="--x:${offs[k%5]}px" data-l="${i}" ${st==="locked"?'aria-disabled="true"':""}><span class="dot">${st==="done"?"✓":st==="locked"?"🔒":i+1}</span><span class="nlabel"><b>${esc(L.title)}</b><span class="small muted">${st==="done"?"Done · tap to practise":st==="current"?"Start here":st==="locked"?"Locked":"Open"}</span></span></button>`;
+    const st = lessonState(L.id) ? "done" : i===cur ? "current" : (S.unlockAll || (S.unlocked||{})[L.id] ? "open" : "locked");
+    html+=`<button class="node ${st}" style="--x:${offs[k%5]}px" data-l="${i}" ><span class="dot">${st==="done"?"✓":st==="locked"?"🔒":i+1}</span><span class="nlabel"><b>${esc(L.title)}</b><span class="small muted">${st==="done"?"Done · tap to practise":st==="current"?"Start here":st==="locked"?"🔓 Tap to unlock":"Unlocked"}</span></span></button>`;
     k++;
   });
   document.getElementById("pa-nodes").innerHTML=html;
-  document.querySelectorAll("#pa-nodes .node").forEach(b=>b.onclick=()=>{ if(b.classList.contains("locked")){ b.querySelector(".small").textContent="Finish the lessons above first"; return; } playLesson(+b.dataset.l); });
+  document.querySelectorAll("#pa-nodes .node").forEach(b=>b.onclick=()=>{ if(b.classList.contains("locked")){ S.unlocked=S.unlocked||{}; S.unlocked[LESSONS[+b.dataset.l].id]=true; save(); } playLesson(+b.dataset.l); });
 }
 let pathActive=false;
 function playLesson(idx){
