@@ -1,4 +1,4 @@
-# Carnet de français
+# Le monde de François
 
 A French study trainer built from my class homework (CLE International lessons 16, 24, 31, 33, 39, 40, 41 and my handwritten verb page).
 

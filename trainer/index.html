@@ -1,4 +1,4 @@
-<title>Carnet de français</title>
+<title>Le monde de François</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Caveat:wght@500;700&display=swap">
@@ -206,7 +206,7 @@ body.nohint .hint{display:none}
 <div class="wrap">
   <header class="mast">
     <div>
-      <h1>Carnet <span>de français</span></h1>
+      <h1>Le monde <span>de François</span></h1>
       <p class="sub">Built from your homework: lessons 16, 24, 31, 33, 39, 40, 41 and your handwritten verb page.</p>
     </div>
   </header>
@@ -769,8 +769,10 @@ function runQuiz(host, items, opts){
       const user=esc(inp.value.trim()||"(blank)");
       const mean = it.id&&it.id[0]==="c" ? conjMeaning(it.show) : it.tag==="dictée" ? (PHRASES[it.id.split("|")[1]][+it.id.split("|")[2]][0]) : "";
       const meanHTML = mean ? `<span class="small">Means: <b>${esc(mean)}</b></span>` : "";
-      if(res==="ok") fb.innerHTML=`<div class="feedback ok"><b>Correct.</b><span class="correct">${esc(it.show)}</span>${meanHTML}${it.note?`<span class="small">${esc(it.note)}</span>`:""}</div>`;
-      else if(res==="accent") fb.innerHTML=`<div class="feedback ok"><b>Correct.</b><span class="correct">${esc(it.show)}</span>${meanHTML}<span class="small">Accepted. Check the exact spelling above (you wrote: ${user}).</span></div>`;
+      const whyOk = res!=="wrong" ? whyText(/^\d+$/.test(it.say||"")? it.say : it.show) : "";
+      const whyOkHTML = whyOk ? `<div class="why"><b>Why it's right</b>${whyOk}</div>` : "";
+      if(res==="ok") fb.innerHTML=`<div class="feedback ok"><b>Correct.</b><span class="correct">${esc(it.show)}</span>${meanHTML}${whyOkHTML}${it.note?`<span class="small">${esc(it.note)}</span>`:""}</div>`;
+      else if(res==="accent") fb.innerHTML=`<div class="feedback ok"><b>Correct.</b><span class="correct">${esc(it.show)}</span>${meanHTML}${whyOkHTML}<span class="small">Accepted. Check the exact spelling above (you wrote: ${user}).</span></div>`;
       else { const why=whyText(/^\d+$/.test(it.say||"")? it.say : it.show); fb.innerHTML=`<div class="feedback wrong"><b>Not quite. It comes back in a moment.</b><span class="correct">${esc(it.show)}</span><span class="small">You wrote: <s>${user}</s></span>${meanHTML}${why?`<div class="why"><b>Why</b>${why}</div>`:""}<div><button type="button" class="chip" id="q-override">I was right (typo)</button></div></div>`; }
       if(res==="wrong" && opts.relearn!==false){ const copy=Object.assign({},it,{retry:true}); items.splice(Math.min(i+3,items.length),0,copy); }
       const ov=fb.querySelector("#q-override");
@@ -1376,7 +1378,7 @@ function playLesson(idx){
     const cls = res==="wrong"?"wrong":"ok";
     const msg = res==="wrong"? "Not quite. The answer is:" : pick(["Correct!","Très bien !","Parfait !","Bravo !","Exactement !"]);
     let why="";
-    if(res==="wrong"){
+    {
       const longest = s.answers ? s.answers.slice().sort((a,b)=>b.length-a.length)[0] : "";
       const fill = s.q && /___/.test(s.q) ? s.q.replace(/<[^>]*>/g,"").replace(/\(.*?\)/g,"").replace("___", s.type==="mc"? s.a : s.answers[0]) : "";
       why = s.why ? `<p>${s.why}</p>` : WHY[s.q] ? `<p>${WHY[s.q]}</p>` : whyText(fill || (s.type==="tiles"? s.fr : s.type==="mc"? (s.say||s.listen||s.a) : (s.say||longest)));
@@ -1384,7 +1386,7 @@ function playLesson(idx){
     const mean=lessonMeaning(s);
     const meanHTML = mean ? `<span class="mean">Means: <b>${esc(mean)}</b></span>` : "";
     foot.className="lfoot "+cls;
-    foot.innerHTML=`<div class="fbtext"><b>${msg}</b>${res==="wrong"?`<span class="correct">${esc(correct)}</span>${given?`<span class="small">You answered: <s>${esc(given)}</s></span>`:""}${meanHTML}${why?`<div class="why"><b>Why</b>${why}</div>`:""}<span class="small">This one comes back at the end.</span>`:meanHTML}${res==="accent"?`<span class="small">Accepted. Exact spelling: <b>${esc(correct)}</b></span>`:""}</div><button class="btn ${res==="wrong"?"":"leaf"}" id="l-next">Continue</button>`;
+    foot.innerHTML=`<div class="fbtext"><b>${msg}</b>${res==="wrong"?`<span class="correct">${esc(correct)}</span>${given?`<span class="small">You answered: <s>${esc(given)}</s></span>`:""}${meanHTML}${why?`<div class="why"><b>Why</b>${why}</div>`:""}<span class="small">This one comes back at the end.</span>`:meanHTML+(why?`<div class="why"><b>Why it's right</b>${why}</div>`:"")}${res==="accent"?`<span class="small">Accepted. Exact spelling: <b>${esc(correct)}</b></span>`:""}</div><button class="btn ${res==="wrong"?"":"leaf"}" id="l-next">Continue</button>`;
     if(say && S.audio) speak(say);
     const n=foot.querySelector("#l-next"); n.focus(); n.onclick=()=>{ i++; render(); };
     if(res==="wrong" && s.type==="type" && given){
