@@ -1080,8 +1080,8 @@ const WHY={
   "Polite, in a café:":"<b>Je voudrais</b> (I would like) is the polite form. “Je veux” sounds like a demand.",
   "“In the evening” =":"<b>le soir</b> = the evening.",
 };
-function cMC(v,p){ const V=VERBS[v], f=V.forms[p], who=pick(PERS[p]); const others=shuffle([...new Set(V.forms.filter(x=>x!==f))]).slice(0,3); return MC(`${esc(pronFor(p,f,who))}<span class="blank">&nbsp;</span><span class="inf">${esc(v)} · ${esc(V.en)}</span>`, others.concat(f), f, full(p,f,who)); }
-function cTY(v,p){ const V=VERBS[v], f=V.forms[p], who=pick(PERS[p]); return TY(`${esc(pronFor(p,f,who))}<span class="blank">&nbsp;</span><span class="inf">${esc(v)} · ${esc(V.en)}</span>`, [f, full(p,f,who)], "type the verb"); }
+function cMC(v,p){ const V=VERBS[v], f=V.forms[p], who=pick(PERS[p]); const others=shuffle([...new Set(V.forms.filter(x=>x!==f))]).slice(0,3); return MC(`${esc(pronFor(p,f,who))}<span class="blank">&nbsp;</span><span class="inf">${esc(V.en)}</span>`, others.concat(f), f, full(p,f,who)); }
+function cTY(v,p){ const V=VERBS[v], f=V.forms[p], who=pick(PERS[p]); return TY(`${esc(pronFor(p,f,who))}<span class="blank">&nbsp;</span><span class="inf">${esc(V.en)}</span>`, [f, full(p,f,who)], "type the verb"); }
 function cLI(v,p){ const V=VERBS[v], fr=full(p,V.forms[p],PERS[p][0]);
   const pool=[0,1,2,3,4,5].filter(q=>q!==p && !(V.homo && [2,5].includes(p) && [2,5].includes(q))).map(q=>full(q,V.forms[q],PERS[q][0]));
   return LI(fr, shuffle([...new Set(pool)]).slice(0,3).concat(fr)); }
