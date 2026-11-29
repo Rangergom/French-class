@@ -199,6 +199,7 @@ body.nohint .hint{display:none}
 .why>b{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .why ul{margin:0;padding-left:1.1em;display:grid;gap:4px}
 .why p{margin:0}
+.mean{font-size:.95rem;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -610,10 +611,27 @@ const INTERVALS=[0,1,2,4,8,16,32,64];
 const esc = s => String(s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function norm(s){ return s.normalize("NFC").toLowerCase().replace(/[’‘`´]/g,"'").replace(/œ/g,"oe").replace(/[.,!?;:«»"()…–—]/g," ").replace(/-/g," ").replace(/\s+/g," ").trim(); }
 function strip(s){ return s.normalize("NFD").replace(/[̀-ͯ]/g,""); }
+function lev(a,b){ const d=[...Array(b.length+1).keys()]; for(let i=1;i<=a.length;i++){ let prev=d[0]; d[0]=i; for(let j=1;j<=b.length;j++){ const tmp=d[j]; d[j]=Math.min(d[j]+1,d[j-1]+1,prev+(a[i-1]===b[j-1]?0:1)); prev=tmp; } } return d[b.length]; }
+let KNOWN=null;
+function knownWords(){ if(KNOWN) return KNOWN; KNOWN=new Set("le la les l du de des d au aux a en un une ne n pas je j tu il elle nous vous ils elles on et ou mon ma mes ton ta tes son sa ses ce cet cette qu que".split(" ")); for(const v in VERBS) VERBS[v].forms.forEach(f=>KNOWN.add(strip(norm(f)))); return KNOWN; }
+/* loose = accents, apostrophes and small typos forgiven in sentences, never a wrong grammar word */
+function loose(s){ return strip(norm(s)).replace(/'/g,""); }
+function typoOK(a, ans){
+  const A=a.split(" "), B=ans.split(" ");
+  if(B.length<3 || A.length!==B.length) return false;
+  const K=knownWords(); let typos=0;
+  for(let i=0;i<B.length;i++){ if(A[i]===B[i]) continue;
+    if(K.has(A[i]) && K.has(B[i])) return false;
+    if(lev(A[i],B[i]) > (B[i].length>=7?2:1)) return false;
+    typos++; }
+  return typos <= 1+Math.floor(B.length/6);
+}
 function grade(input, answers){
   const a=norm(input); if(!a) return "wrong";
   for(const ans of answers){ if(norm(ans)===a) return "ok"; }
-  for(const ans of answers){ if(strip(norm(ans))===strip(a)) return "accent"; }
+  const la=loose(input);
+  for(const ans of answers){ if(loose(ans)===la) return "accent"; }
+  for(const ans of answers){ if(typoOK(la, loose(ans))) return "accent"; }
   return "wrong";
 }
 const shuffle = arr => { for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];} return arr; };
@@ -749,9 +767,11 @@ function runQuiz(host, items, opts){
       if(it.id && first && !it.retry) opts.onResult && opts.onResult(it.id,res);
       if(!it.retry){ if(res!=="wrong") right++; else misses.push(it); }
       const user=esc(inp.value.trim()||"(blank)");
-      if(res==="ok") fb.innerHTML=`<div class="feedback ok"><b>Correct.</b><span class="correct">${esc(it.show)}</span>${it.note?`<span class="small">${esc(it.note)}</span>`:""}</div>`;
-      else if(res==="accent") fb.innerHTML=`<div class="feedback ok"><b>Correct.</b><span class="correct">${esc(it.show)}</span><span class="small">Accepted. Note the accents in the spelling above (you wrote: ${user}).</span></div>`;
-      else { const why=whyText(/^\d+$/.test(it.say||"")? it.say : it.show); fb.innerHTML=`<div class="feedback wrong"><b>Not quite. It comes back in a moment.</b><span class="correct">${esc(it.show)}</span><span class="small">You wrote: <s>${user}</s></span>${why?`<div class="why"><b>Why</b>${why}</div>`:""}<div><button type="button" class="chip" id="q-override">I was right (typo)</button></div></div>`; }
+      const mean = it.id&&it.id[0]==="c" ? conjMeaning(it.show) : it.tag==="dictée" ? (PHRASES[it.id.split("|")[1]][+it.id.split("|")[2]][0]) : "";
+      const meanHTML = mean ? `<span class="small">Means: <b>${esc(mean)}</b></span>` : "";
+      if(res==="ok") fb.innerHTML=`<div class="feedback ok"><b>Correct.</b><span class="correct">${esc(it.show)}</span>${meanHTML}${it.note?`<span class="small">${esc(it.note)}</span>`:""}</div>`;
+      else if(res==="accent") fb.innerHTML=`<div class="feedback ok"><b>Correct.</b><span class="correct">${esc(it.show)}</span>${meanHTML}<span class="small">Accepted. Check the exact spelling above (you wrote: ${user}).</span></div>`;
+      else { const why=whyText(/^\d+$/.test(it.say||"")? it.say : it.show); fb.innerHTML=`<div class="feedback wrong"><b>Not quite. It comes back in a moment.</b><span class="correct">${esc(it.show)}</span><span class="small">You wrote: <s>${user}</s></span>${meanHTML}${why?`<div class="why"><b>Why</b>${why}</div>`:""}<div><button type="button" class="chip" id="q-override">I was right (typo)</button></div></div>`; }
       if(res==="wrong" && opts.relearn!==false){ const copy=Object.assign({},it,{retry:true}); items.splice(Math.min(i+3,items.length),0,copy); }
       const ov=fb.querySelector("#q-override");
       if(ov) ov.onclick=()=>{ if(!it.retry){ right++; misses.pop(); } const k=items.indexOf(items.find((x,j)=>j>i && x.retry && x.show===it.show)); if(k>-1) items.splice(k,1); if(it.id && !it.retry && opts.onResult) opts.onResult(it.id,"ok"); ov.parentNode.innerHTML="<span class='small'>Counted as correct.</span>"; go.focus(); };
@@ -971,6 +991,72 @@ function explain(text){
   out.unshift(...rules);
   return out.length? `<ul>${out.map(x=>`<li>${x}</li>`).join("")}</ul>` : "";
 }
+/* ---------- meanings (shown after each answer) ---------- */
+const EN_V={aller:["go","goes"],faire:["do","does"],vouloir:["want","wants"],devoir:["must","must"],pouvoir:["can","can"],croire:["believe","believes"],parler:["speak","speaks"],travailler:["work","works"],regarder:["watch","watches"],"étudier":["study","studies"],manger:["eat","eats"],jouer:["play","plays"]};
+const PR_E={je:"I","j'":"I",tu:"you",il:"he",elle:"she",nous:"we",vous:"you",ils:"they",elles:"they"};
+function conjMeaning(text){
+  if(!text) return ""; const t=norm(String(text));
+  for(const v in VERBS){ const V=VERBS[v]; for(let p=0;p<6;p++){ const f=norm(V.forms[p]);
+    for(const pr of PERS[p].concat(p===0?["j'"]:[])){ if(t===(pr==="j'"?"j'"+f:pr+" "+f)) return `${PR_E[pr]} ${EN_V[v][p===2?1:0]} (${v})`; } } }
+  return "";
+}
+const EN={
+  "À midi, nous ___ à la cantine. (manger)":"At noon, we eat at the canteen.",
+  "L'après-midi, je ___ au tennis. (jouer)":"In the afternoon, I play tennis.",
+  "Le soir, nous ___ la télévision. (regarder)":"In the evening, we watch television.",
+  "Je travaille chez moi.":"I work at home.",
+  "Je vais ___ restaurant.":"I'm going to the restaurant.",
+  "Nous allons ___ piscine.":"We're going to the swimming pool.",
+  "Ils vont ___ Brésil.":"They're going to Brazil.",
+  "Elle va ___ Espagne.":"She's going to Spain.",
+  "Tu vas ___ université ?":"Are you going to the university?",
+  "Je vais ___ cinéma.":"I'm going to the cinema.",
+  "Je vais ___ Marseille.":"I'm going to Marseille.",
+  "Vous allez ___ Italie ?":"Are you going to Italy?",
+  "Nous allons ___ mer cet été.":"We're going to the seaside this summer.",
+  "Je vais au bureau ___ métro.":"I go to the office by metro.",
+  "Nous allons à l'école ___ pied.":"We go to school on foot.",
+  "Ils vont au Brésil en avion.":"They're going to Brazil by plane.",
+  "Je fais ___ tennis.":"I play tennis.",
+  "Elle fait ___ natation.":"She swims (she does swimming).",
+  "Nous faisons ___ vélo.":"We go cycling.",
+  "Tu fais ___ boxe ?":"Do you box (do boxing)?",
+  "Je fais du jogging.":"I go jogging.",
+  "Vous ___ le ménage. (faire)":"You do the housework.",
+  "Tu ___ le lit. (faire)":"You make the bed.",
+  "Les enfants ___ du vélo. (faire)":"The children go cycling.",
+  "Ils ___ dormir.":"They want to sleep.",
+  "Tu ___ aller au cinéma ? (vouloir)":"Do you want to go to the cinema?",
+  "Make it negative: Ils veulent dormir.":"They don't want to sleep.",
+  "Léa fait un régime, elle ___ grossir.":"Léa is on a diet, she doesn't want to put on weight.",
+  "Nous voulons rester ici, nous ___ partir.":"We want to stay here, we don't want to leave.",
+  "Je voudrais une baguette.":"I would like a baguette.",
+  "Ils ___ prendre des notes. (pouvoir)":"They can take notes.",
+  "J'ai du travail, je ___ sortir. (can't)":"I have work, I can't go out.",
+  "Est-ce que nous ___ manger tout de suite ? (pouvoir)":"Can we eat right away?",
+  "Est-ce que je peux avoir un verre d'eau ?":"Can I have a glass of water?",
+  "Est-ce qu'ils ___ faire une pause ? (pouvoir)":"Can they take a break?",
+  "Il faut respecter la loi =":"You have to respect the law.",
+  "Max a mal aux dents, il ___ aller chez le dentiste.":"Max has toothache, he has to go to the dentist.",
+  "Les passagers ___ enregistrer leurs bagages.":"The passengers must check in their luggage.",
+  "Tu ___ venir avec moi ? (want)":"Do you want to come with me?",
+  "Nous ___ partir tôt. (must)":"We must leave early.",
+  "Est-ce que je ___ fumer ici ? (can)":"Can I smoke here?",
+  "Ils ___ au Brésil. (go)":"They're going to Brazil.",
+  "Vous ___ du sport ? (do)":"Do you do any sport?",
+  "C'est interdit =":"It's forbidden.",
+  "Je voudrais un café.":"I would like a coffee.",
+  "Est-ce que je peux avoir l'addition, s'il vous plaît ?":"Can I have the bill, please?",
+};
+function lessonMeaning(s){
+  if(s.en) return s.en;
+  if(s.q && EN[s.q]) return EN[s.q];
+  if(s.listen){ if(/^\d+$/.test(s.listen)) return ""; return EN[s.listen] || conjMeaning(s.listen); }
+  const longest = s.answers ? s.answers.slice().sort((a,b)=>b.length-a.length)[0] : "";
+  const fr = s.type==="mc" ? (s.say||s.a) : s.type==="type" ? (s.say||longest) : "";
+  if(!fr || /^\d+$/.test(fr)) return "";
+  return conjMeaning(fr) || EN[fr] || "";
+}
 function whyText(text){ if(!text) return ""; text=String(text).trim(); return /^\d+$/.test(text) ? `<p>${numWhy(+text)}</p>` : explain(text); }
 
 /* ---------- parcours (guided lessons) ---------- */
@@ -1135,8 +1221,10 @@ function playLesson(idx){
       const fill = s.q && /___/.test(s.q) ? s.q.replace(/<[^>]*>/g,"").replace(/\(.*?\)/g,"").replace("___", s.type==="mc"? s.a : s.answers[0]) : "";
       why = WHY[s.q] ? `<p>${WHY[s.q]}</p>` : whyText(fill || (s.type==="tiles"? s.fr : s.type==="mc"? (s.say||s.listen||s.a) : (s.say||longest)));
     }
+    const mean=lessonMeaning(s);
+    const meanHTML = mean ? `<span class="mean">Means: <b>${esc(mean)}</b></span>` : "";
     foot.className="lfoot "+cls;
-    foot.innerHTML=`<div class="fbtext"><b>${msg}</b>${res==="wrong"?`<span class="correct">${esc(correct)}</span>${given?`<span class="small">You answered: <s>${esc(given)}</s></span>`:""}${why?`<div class="why"><b>Why</b>${why}</div>`:""}<span class="small">This one comes back at the end.</span>`:""}${res==="accent"?`<span class="small">Accepted. With accents it's spelled <b>${esc(correct)}</b>.</span>`:""}</div><button class="btn ${res==="wrong"?"":"leaf"}" id="l-next">Continue</button>`;
+    foot.innerHTML=`<div class="fbtext"><b>${msg}</b>${res==="wrong"?`<span class="correct">${esc(correct)}</span>${given?`<span class="small">You answered: <s>${esc(given)}</s></span>`:""}${meanHTML}${why?`<div class="why"><b>Why</b>${why}</div>`:""}<span class="small">This one comes back at the end.</span>`:meanHTML}${res==="accent"?`<span class="small">Accepted. Exact spelling: <b>${esc(correct)}</b></span>`:""}</div><button class="btn ${res==="wrong"?"":"leaf"}" id="l-next">Continue</button>`;
     if(say && S.audio) speak(say);
     const n=foot.querySelector("#l-next"); n.focus(); n.onclick=()=>{ i++; render(); };
   }
