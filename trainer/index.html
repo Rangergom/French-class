@@ -1171,6 +1171,58 @@ const FREE=[
  ["When it's nice weather, we go for a walk.","Quand il fait beau, nous faisons une promenade.","Quand il fait beau, on fait une promenade.","Quand il fait beau, nous nous promenons."],
 ];
 /* add the variants people naturally write: est-ce que questions, télé/télévision, ils/elles for "they" */
+/* ---------- les petits mots: à, au, en, chez, du… ---------- */
+const PM_RULE={
+  city:"<b>à</b> + a city: à Paris, à Lyon, à Rome.",
+  fem:"<b>à la</b> + a feminine place: la gare → à la gare, la piscine → à la piscine.",
+  masc:"<b>au</b> = à + le. Masculine place: le cinéma → au cinéma. (“à le” never exists.)",
+  vowel:"<b>à l'</b> before a vowel or silent h: l'école → à l'école, l'hôtel → à l'hôtel.",
+  plur:"<b>aux</b> = à + les: les États-Unis → aux États-Unis, les enfants → aux enfants.",
+  fcountry:"<b>en</b> + a feminine country (most end in -e): en France, en Espagne, en Italie.",
+  mcountry:"<b>au</b> + a masculine country (doesn't end in -e): au Canada, au Brésil, au Japon.",
+  transport:"<b>en</b> + transport you sit inside: en bus, en train, en avion, en voiture, en taxi.",
+  foot:"<b>à</b> + something you're on top of: à pied, à vélo.",
+  chez:"<b>chez</b> + a person or their home: chez moi, chez des amis, chez le dentiste. A shop/place takes à: à la boulangerie, but chez le boulanger.",
+  du:"<b>du</b> = de + le: faire du tennis, du sucre (some sugar). “de le” never exists.",
+  dela:"<b>de la</b> + a feminine word: de la boxe, de la musique, de la natation.",
+  del:"<b>de l'</b> before a vowel: de l'eau, de l'argent.",
+  des:"<b>des</b> = some, plural: des amis, des photos, des glaçons.",
+  jouer:"<b>jouer à</b> + sport or game: jouer au tennis, jouer à mon jeu vidéo. Compare: <b>faire du</b> tennis.",
+  time:"<b>à</b> + a time: à midi, à minuit, à 18 heures.",
+  chores:"Housework keeps <b>le / la / les</b>, no “de”: faire la cuisine, le ménage, le lit, la vaisselle, les courses. Only <b>du</b> bricolage takes de.",
+};
+const PM=[ // [sentence with ___, answer(s separated by |), english, rule]
+ ["Je vais ___ Paris.","à","I'm going to Paris.","city"],["Alex travaille ___ Lyon.","à","Alex works in Lyon.","city"],["Ils vont ___ Rome.","à","They're going to Rome.","city"],["Tu vas ___ Marseille ?","à","Are you going to Marseille?","city"],
+ ["Nous allons ___ gare.","à la","We're going to the station.","fem"],["Elle va ___ piscine.","à la","She's going to the swimming pool.","fem"],["Vous allez ___ mer cet été ?","à la","Are you going to the seaside this summer?","fem"],["Je vais ___ campagne.","à la","I'm going to the countryside.","fem"],["Les enfants vont ___ plage.","à la","The children are going to the beach.","fem"],["Il mange ___ cantine.","à la","He eats at the canteen.","fem"],["Je dois aller ___ banque.","à la","I have to go to the bank.","fem"],["Je vais ___ boulangerie.","à la","I'm going to the bakery.","fem"],["Je suis ___ maison.","à la","I'm at home.","fem"],
+ ["Je vais ___ cinéma.","au","I'm going to the cinema.","masc"],["Tu vas ___ bureau en métro ?","au","Do you go to the office by metro?","masc"],["Vos collègues vont ___ restaurant ?","au","Are your colleagues going to the restaurant?","masc"],["Nous faisons les courses ___ marché.","au","We do the shopping at the market.","masc"],["Il va ___ supermarché.","au","He's going to the supermarket.","masc"],["Je vais ___ travail à pied.","au","I walk to work.","masc"],
+ ["Je vais ___ école en bus.","à l'","I go to school by bus.","vowel"],["Léa va ___ université.","à l'","Léa is going to the university.","vowel"],["Nous allons ___ aéroport en taxi.","à l'","We're going to the airport by taxi.","vowel"],["Vous allez ___ hôtel ?","à l'","Are you going to the hotel?","vowel"],["Elle travaille ___ hôpital.","à l'","She works at the hospital.","vowel"],
+ ["Ils vont ___ États-Unis.","aux","They're going to the United States.","plur"],["Je parle ___ enfants.","aux","I'm talking to the children.","plur"],
+ ["Nous allons ___ Espagne.","en","We're going to Spain.","fcountry"],["Les enfants vont ___ Italie.","en","The children are going to Italy.","fcountry"],["J'habite ___ France.","en","I live in France.","fcountry"],["Elle travaille ___ Allemagne.","en","She works in Germany.","fcountry"],["Vous allez ___ Angleterre ?","en","Are you going to England?","fcountry"],
+ ["Ils vont ___ Brésil en avion.","au","They're going to Brazil by plane.","mcountry"],["Je vais ___ Canada.","au","I'm going to Canada.","mcountry"],["Nous allons ___ Japon.","au","We're going to Japan.","mcountry"],["Il travaille ___ Portugal.","au","He works in Portugal.","mcountry"],["Tu vas ___ Maroc ?","au","Are you going to Morocco?","mcountry"],
+ ["Je vais à l'école ___ bus.","en","I go to school by bus.","transport"],["Tu vas au bureau ___ métro.","en","You go to the office by metro.","transport"],["Nous allons à la gare ___ taxi.","en","We go to the station by taxi.","transport"],["Ils vont au Brésil ___ avion.","en","They go to Brazil by plane.","transport"],["Je vais à Paris ___ train.","en","I go to Paris by train.","transport"],["Elle va au travail ___ voiture.","en","She goes to work by car.","transport"],["Les enfants vont en Italie ___ auto-stop.","en","The children hitchhike to Italy.","transport"],
+ ["Je vais au bureau ___ pied.","à","I walk to the office.","foot"],["Il va à l'université ___ vélo.","à","He cycles to the university.","foot"],["Nous allons à la plage ___ pied.","à","We walk to the beach.","foot"],
+ ["Je vais ___ des amis.","chez","I'm going to friends' place.","chez"],["Elle doit aller ___ le dentiste.","chez","She has to go to the dentist's.","chez"],["Je travaille ___ moi.","chez","I work at home.","chez"],["Tu viens ___ moi ce soir ?","chez","Are you coming to my place tonight?","chez"],["Nous allons ___ ma tante.","chez","We're going to my aunt's.","chez"],["Je vais ___ boulanger.","chez le","I'm going to the baker's.","chez"],
+ ["Je fais ___ tennis.","du","I play tennis.","du"],["Il fait ___ vélo.","du","He cycles.","du"],["Nous faisons ___ football.","du","We play football.","du"],["Elle fait ___ bricolage.","du","She does DIY.","du"],["Vous voulez ___ sucre ?","du","Would you like some sugar?","du"],["Je voudrais ___ pain.","du","I would like some bread.","du"],["Tu fais ___ jogging ?","du","Do you go jogging?","du"],["Vous voulez ___ lait ?","du","Would you like some milk?","du"],
+ ["Je fais ___ boxe.","de la","I do boxing.","dela"],["Elle fait ___ natation.","de la","She swims.","dela"],["Tu écoutes ___ musique.","de la","You listen to music.","dela"],["Vous voulez ___ soupe ?","de la","Would you like some soup?","dela"],
+ ["Je dois retirer ___ argent.","de l'","I have to withdraw some money.","del"],["Vous voulez ___ eau ?","de l'","Would you like some water?","del"],
+ ["Je prends ___ photos.","des","I take photos.","des"],["Ils prennent ___ notes.","des","They take notes.","des"],["Vous voulez ___ glaçons ?","des","Would you like some ice cubes?","des"],["Tu envoies ___ messages.","des","You send messages.","des"],
+ ["L'après-midi, je joue ___ tennis.","au","In the afternoon, I play tennis.","jouer"],["Les enfants jouent ___ football.","au","The children play football.","jouer"],["Je joue ___ mon jeu vidéo.","à","I play my video game.","jouer"],
+ ["Je commence ___ 18 heures.","à","I start at 6 p.m.","time"],["Nous mangeons ___ midi.","à","We eat at noon.","time"],["Il termine ___ minuit.","à","He finishes at midnight.","time"],["L'avion part ___ 9 heures.","à","The plane leaves at 9.","time"],
+ ["Je fais ___ cuisine.","la","I do the cooking.","chores"],["Tu fais ___ ménage.","le","You do the housework.","chores"],["Ils font ___ courses.","les","They do the shopping.","chores"],["Il fait ___ vaisselle.","la","He does the dishes.","chores"],["Vous faites ___ lit.","le","You make the bed.","chores"],
+];
+const PM_PHRASE=[ // [english, french…, rule]
+ ["to the station","à la gare","fem"],["to the cinema","au cinéma","masc"],["to school","à l'école","vowel"],["to Spain","en Espagne","fcountry"],["to Brazil","au Brésil","mcountry"],["to Rome","à Rome","city"],["by train","en train","transport"],["on foot","à pied","foot"],["to the United States","aux États-Unis","plur"],["to the dentist's","chez le dentiste","chez"],["at my place","chez moi","chez"],["(I do) some swimming","de la natation","dela"],["(I play) tennis, with faire","du tennis","du"],["(I play) tennis, with jouer","au tennis","jouer"],["some water","de l'eau","del"],["some friends","des amis","des"],["at noon","à midi","time"],["to the airport","à l'aéroport","vowel"],["to the seaside","à la mer","fem"],["to Canada","au Canada","mcountry"],["by bike","à vélo","foot"],["by plane","en avion","transport"],["to Italy","en Italie","fcountry"],["to the restaurant","au restaurant","masc"],["some sugar","du sucre","du"],
+];
+function pmItems(){
+  const blanks=shuffle(PM.slice()).slice(0,18).map(([fr,a,en,r])=>{
+    const ans=a.split("|"), full=fr.replace("___",ans[0]).replace(/' /,"'");
+    const shown=esc(fr).replace("___",'<span class="blank">&nbsp;</span>');
+    return Object.assign(TY(`${shown}<span class="inf">${esc(en)}</span>`, ans.concat([full]), "the missing word(s)"),{show:ans[0], say:full, en, why:PM_RULE[r]});
+  });
+  const phrases=shuffle(PM_PHRASE.slice()).slice(0,7).map(row=>{ const r=row[row.length-1], fr=row.slice(1,-1);
+    return Object.assign(TY(`${esc(row[0])}<span class="inf">Write it in French</span>`, fr, "en français…"),{show:fr[0], say:fr[0], why:PM_RULE[r]}); });
+  return shuffle(blanks.concat(phrases));
+}
 function expandFree(list, en){
   const out=new Set(list);
   for(const a of list){
@@ -1256,6 +1308,27 @@ const LESSONS=[
  {id:"ensemble", unit:"Révision", title:"Je voudrais bien, mais…", teach:[
    {h:"All together", body:`<p><i>Je vais au cinéma cet après-midi. Tu viens avec moi ?</i><br><i>– Je voudrais bien, mais je ne peux pas : je dois aller chez le dentiste.</i></p><p>vouloir (polite) + pouvoir (negative) + devoir (obligation) in one answer.</p>`, ex:["Je voudrais bien, mais je ne peux pas : je dois aller chez le dentiste."]}],
   ex:()=>[TI("I'd like to, but I can't.","Je voudrais bien, mais je ne peux pas.",["dois","veux"]), TI("I have to go to the dentist.","Je dois aller chez le dentiste.",["au","vais"]), MC("Tu ___ venir avec moi ? (want)",["peux","veux","dois","vas"],"veux"), MC("Nous ___ partir tôt. (must)",["voulons","pouvons","devons","allons"],"devons"), MC("Est-ce que je ___ fumer ici ? (can)",["veux","dois","peux","fais"],"peux"), MC("Ils ___ au Brésil. (go)",["font","vont","veulent","doivent"],"vont"), MC("Vous ___ du sport ? (do)",["faisez","faites","fait","font"],"faites"), TY("I'm going to the beach this afternoon.",["Je vais à la plage cet après-midi."]), TY("Are you coming with me? (tu)",["Tu viens avec moi ?"]), TY("I can't: I have to go to my aunt's.",["Je ne peux pas : je dois aller chez ma tante.","Je ne peux pas, je dois aller chez ma tante."])]},
+ {id:"petitsmots", unit:"Niveau final", title:"Les petits mots", teach:[
+   {h:"Where are you going?", body:`<table class="conj" style="max-width:420px">
+     <tr><td>a city</td><td><b>à</b> Paris</td></tr>
+     <tr><td>la place</td><td><b>à la</b> gare</td></tr>
+     <tr><td>le place</td><td><b>au</b> cinéma (à + le)</td></tr>
+     <tr><td>vowel</td><td><b>à l'</b>école</td></tr>
+     <tr><td>les</td><td><b>aux</b> États-Unis (à + les)</td></tr>
+     <tr><td>country -e</td><td><b>en</b> France, en Espagne</td></tr>
+     <tr><td>country, no -e</td><td><b>au</b> Canada, au Brésil</td></tr>
+     <tr><td>a person</td><td><b>chez</b> moi, chez le dentiste</td></tr></table>`, ex:["à Paris","à la gare","au cinéma","à l'école","en France","au Canada","chez moi"]},
+   {h:"How? When? Some?", body:`<table class="conj" style="max-width:420px">
+     <tr><td>inside</td><td><b>en</b> bus, en train, en voiture</td></tr>
+     <tr><td>on top</td><td><b>à</b> pied, à vélo</td></tr>
+     <tr><td>a time</td><td><b>à</b> midi, à 18 heures</td></tr>
+     <tr><td>de + le</td><td><b>du</b> tennis, du sucre</td></tr>
+     <tr><td>de + la</td><td><b>de la</b> boxe, de la musique</td></tr>
+     <tr><td>vowel</td><td><b>de l'</b>eau</td></tr>
+     <tr><td>plural</td><td><b>des</b> amis</td></tr></table>
+     <p><b>faire du</b> tennis but <b>jouer au</b> tennis. Housework has no de: faire <b>la</b> cuisine, <b>le</b> ménage, <b>les</b> courses.</p>
+     <p class="small muted">25 questions per round, all rules mixed. Type only the missing word(s). Every miss shows the rule.</p>`, ex:["en bus","à pied","du tennis","de la boxe","de l'eau","des amis"]}],
+  ex:pmItems},
  {id:"libre", unit:"Niveau final", title:"Expression libre", teach:[
    {h:"Write it yourself", body:`<p>No choices, no tiles. You get an English sentence and write the whole thing in French.</p><p>Each round picks 20 sentences from a pool of ${FREE.length}, covering every way you've learned to use these verbs: questions, negation, verb + infinitive, places and transport, sports and chores, weather, prices, polite requests. It's different every time, so come back to it often.</p><p class="small muted">(tu) or (vous) tells you which “you”. Small typos, accents and apostrophes are forgiven. If you wrote a different correct version, press “My answer is also correct”.</p>`}],
   ex:()=>shuffle(FREE.slice()).slice(0,20).map(([en,...fr])=>Object.assign(TY(en, expandFree(fr, en), "écrivez en français…"),{free:true}))},
@@ -1306,7 +1379,7 @@ function playLesson(idx){
     if(res==="wrong"){
       const longest = s.answers ? s.answers.slice().sort((a,b)=>b.length-a.length)[0] : "";
       const fill = s.q && /___/.test(s.q) ? s.q.replace(/<[^>]*>/g,"").replace(/\(.*?\)/g,"").replace("___", s.type==="mc"? s.a : s.answers[0]) : "";
-      why = WHY[s.q] ? `<p>${WHY[s.q]}</p>` : whyText(fill || (s.type==="tiles"? s.fr : s.type==="mc"? (s.say||s.listen||s.a) : (s.say||longest)));
+      why = s.why ? `<p>${s.why}</p>` : WHY[s.q] ? `<p>${WHY[s.q]}</p>` : whyText(fill || (s.type==="tiles"? s.fr : s.type==="mc"? (s.say||s.listen||s.a) : (s.say||longest)));
     }
     const mean=lessonMeaning(s);
     const meanHTML = mean ? `<span class="mean">Means: <b>${esc(mean)}</b></span>` : "";
