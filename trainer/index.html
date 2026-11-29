@@ -195,6 +195,10 @@ details.page{min-width:0}
 .fbtext{display:grid;gap:2px;min-width:0}
 .fbtext .correct{font-family:var(--f-display);font-size:1.2rem;font-weight:700;color:var(--ink)}
 body.nohint .hint{display:none}
+.why{display:grid;gap:6px;font-size:.92rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;text-align:left}
+.why>b{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.why ul{margin:0;padding-left:1.1em;display:grid;gap:4px}
+.why p{margin:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -746,8 +750,8 @@ function runQuiz(host, items, opts){
       if(!it.retry){ if(res!=="wrong") right++; else misses.push(it); }
       const user=esc(inp.value.trim()||"(blank)");
       if(res==="ok") fb.innerHTML=`<div class="feedback ok"><b>Correct.</b><span class="correct">${esc(it.show)}</span>${it.note?`<span class="small">${esc(it.note)}</span>`:""}</div>`;
-      else if(res==="accent") fb.innerHTML=`<div class="feedback accent"><b>Right word, check the accents.</b><span class="correct">${esc(it.show)}</span><span class="small">You wrote: ${user}</span></div>`;
-      else fb.innerHTML=`<div class="feedback wrong"><b>Not quite. It comes back in a moment.</b><span class="correct">${esc(it.show)}</span><span class="small">You wrote: <s>${user}</s></span><div><button type="button" class="chip" id="q-override">I was right (typo)</button></div></div>`;
+      else if(res==="accent") fb.innerHTML=`<div class="feedback ok"><b>Correct.</b><span class="correct">${esc(it.show)}</span><span class="small">Accepted. Note the accents in the spelling above (you wrote: ${user}).</span></div>`;
+      else { const why=whyText(/^\d+$/.test(it.say||"")? it.say : it.show); fb.innerHTML=`<div class="feedback wrong"><b>Not quite. It comes back in a moment.</b><span class="correct">${esc(it.show)}</span><span class="small">You wrote: <s>${user}</s></span>${why?`<div class="why"><b>Why</b>${why}</div>`:""}<div><button type="button" class="chip" id="q-override">I was right (typo)</button></div></div>`; }
       if(res==="wrong" && opts.relearn!==false){ const copy=Object.assign({},it,{retry:true}); items.splice(Math.min(i+3,items.length),0,copy); }
       const ov=fb.querySelector("#q-override");
       if(ov) ov.onclick=()=>{ if(!it.retry){ right++; misses.pop(); } const k=items.indexOf(items.find((x,j)=>j>i && x.retry && x.show===it.show)); if(k>-1) items.splice(k,1); if(it.id && !it.retry && opts.onResult) opts.onResult(it.id,"ok"); ov.parentNode.innerHTML="<span class='small'>Counted as correct.</span>"; go.focus(); };
@@ -855,8 +859,8 @@ function tableTest(host, v){
   host.querySelector("#tt-new").onclick=()=>tableTest(host, pick([...picked].filter(x=>x!==v).concat(picked.size===1?[v]:[])));
   form.onsubmit=e=>{ e.preventDefault(); let ok=0;
     form.querySelectorAll("input").forEach(inp=>{ const p=+inp.dataset.p, f=V.forms[p]; const r=grade(inp.value,[f, full(p,f,PERS[p][0]), full(p,f,PERS[p][1]||PERS[p][0])]);
-      inp.style.borderColor = r==="ok"?"var(--ok)":r==="accent"?"var(--warn)":"var(--pen)";
-      const lab=inp.parentNode; let fix=lab.querySelector(".hand"); if(!fix){ fix=document.createElement("span"); fix.className="hand"; lab.appendChild(fix);} fix.textContent = r==="ok"?"":f;
+      inp.style.borderColor = r==="wrong"?"var(--pen)":"var(--ok)";
+      const lab=inp.parentNode; let fix=lab.querySelector(".hand"); if(!fix){ fix=document.createElement("span"); fix.className="hand"; lab.appendChild(fix);} fix.textContent = r==="wrong"?f:"";
       if(r!=="wrong") ok++; });
     host.querySelector("#tt-fb").innerHTML=`<div class="feedback ${ok===6?"ok":ok>=4?"accent":"wrong"}"><b>${ok}/6</b>${ok===6?"Perfect table.":"Corrections are in red. Say the whole table out loud once, then try another verb."} ${sayBtn(V.forms.map((f,p)=>full(p,f,PERS[p][0])).join(", "),"Hear the table")}</div>`;
   };
@@ -901,14 +905,73 @@ function renderHW(){
   }).join("")}</div></details>`).join("");
   document.querySelectorAll("#hw [data-check]").forEach(b=>b.onclick=()=>{
     const ex=b.closest(".ex");
+    const whys=[];
     ex.querySelectorAll("input.blank").forEach(inp=>{ const alts=inp.dataset.a.split("|"); const r=grade(inp.value,alts);
-      inp.classList.remove("ok","accent","wrong"); inp.classList.add(r);
+      inp.classList.remove("ok","accent","wrong"); inp.classList.add(r==="wrong"?"wrong":"ok");
+      if(r==="accent") inp.title="Accepted. Spelling: "+alts[0];
       let fx=inp.nextElementSibling; if(fx && fx.classList.contains("fix")) fx.remove();
-      if(r!=="ok"){ const s=document.createElement("span"); s.className="fix"; s.textContent=alts[0]; inp.after(s); } });
+      if(r==="wrong"){ const s=document.createElement("span"); s.className="fix"; s.textContent=alts[0]; inp.after(s);
+        const line=inp.closest(".line"); let ctx=""; line.childNodes.forEach(n=>{ ctx += n===inp ? alts[0] : n.nodeType===3 ? n.textContent : (n.classList&&n.classList.contains("fix")) ? "" : n.tagName==="INPUT" ? n.dataset.a.split("|")[0] : n.textContent; });
+        const w=whyText(alts[0]+" ")||""; const w2=explain(ctx.replace(/^[\d.\s–-]+/,"").split(/(?<=[.!?:·])\s+|\s[–-]\s/).find(seg=>seg.includes(alts[0]))||ctx);
+        whys.push(`<div><b>${esc(alts[0])}</b>${w2||w||"<p class='small muted'>Compare with the lesson page.</p>"}</div>`); } });
+    let wb=ex.querySelector(".why"); if(wb) wb.remove();
+    if(whys.length){ wb=document.createElement("div"); wb.className="why"; wb.innerHTML=`<b>Why</b>${whys.join("")}`; b.parentNode.before(wb); }
   });
   document.querySelectorAll("#hw [data-reset]").forEach(b=>b.onclick=()=>{
-    const ex=b.closest(".ex"); ex.querySelectorAll("input.blank").forEach(i=>{i.value="";i.classList.remove("ok","accent","wrong");}); ex.querySelectorAll(".fix").forEach(f=>f.remove()); });
+    const ex=b.closest(".ex"); ex.querySelectorAll("input.blank").forEach(i=>{i.value="";i.classList.remove("ok","accent","wrong");}); ex.querySelectorAll(".fix,.why").forEach(f=>f.remove()); });
 }
+
+/* ---------- explanations ("why is this correct?") ---------- */
+function numWhy(n){
+  const w=`<b>${esc(frNum(n))}</b>`;
+  if(n<=16) return `${n} has its own word: ${w}.`;
+  if(n<20) return `${n} = 10 + ${n-10} → dix + ${U[n-10]} = ${w}.`;
+  if(n===100) return `100 = ${w}.`;
+  const t=Math.floor(n/10), u=n%10;
+  if(t<7){ if(u===0) return `${n} is a tens word: ${w}.`; if(u===1) return `With 1 you add “et un” (no hyphen): ${w}.`; return `${n} = ${T[t]} + ${U[u]}, joined with a hyphen: ${w}.`; }
+  if(t===7) return `French has no word for 70. You say 60 + ${n-60}: soixante + ${esc(frNum(n-60))} = ${w}.${n===71?" 71 keeps “et”: soixante et onze.":""}`;
+  if(n===80) return `80 = 4 × 20 → ${w}. The s only appears on exactly 80.`;
+  if(t===8) return `${n} = 4 × 20 + ${u} → ${w}. No s on vingt, and no “et” (quatre-vingt-un).`;
+  return `${n} = 4 × 20 + ${n-80} → quatre-vingt + ${esc(frNum(n-80))} = ${w}.`;
+}
+const PRON_EN={je:"je (I)","j'":"je (I)",tu:"tu (you)",il:"il (he)",elle:"elle (she)",on:"on (one / we)",nous:"nous (we)",vous:"vous (you)",ils:"ils (they)",elles:"elles (they)"};
+const VTIP={faites:"Irregular: vous faites, never “faisez”.",font:"ils font is one of the -ont forms (vont, font, sont, ont).",vont:"ils vont is one of the -ont forms (vont, font, sont, ont).",croient:"The -ent is silent but must be written.",mangeons:"mangeons keeps the e so the g stays soft.",faisons:"faisons sounds like “fuh-zon”.",veux:"je/tu end in -x for vouloir and pouvoir.",peux:"je/tu end in -x for vouloir and pouvoir.",croyons:"croire: i → y in nous/vous.",croyez:"croire: i → y in nous/vous."};
+function explain(text){
+  if(!text) return "";
+  const t=" "+norm(text).replace(/'/g,"' ")+" ", out=[], seen=new Set();
+  for(const v in VERBS){ const V=VERBS[v];
+    V.forms.forEach((f,p)=>{ const nf=norm(f); if(seen.has(v)||!t.includes(" "+nf+" ")) return;
+      const ps=V.forms.map((x,q)=>x===f?q:-1).filter(q=>q>=0);
+      let who=null; for(const q of ps) for(const pr of PERS[q].concat(q===0?["j'"]:[])) if(t.includes(" "+pr+" "+nf+" ")||t.includes(" "+pr+" ne "+nf+" ")||t.includes(" "+pr+" n' "+nf+" ")) who=pr;
+      const label = who? PRON_EN[who] : ps.map(q=>PERS[q].join("/")).join(" or ");
+      seen.add(v); out.push(`<b>${esc(f)}</b> is the ${esc(label)} form of <b>${esc(v)}</b> (${esc(V.en)}): ${esc(V.forms.join(", "))}.${VTIP[f]?" "+VTIP[f]:""}`);
+    }); if(out.length>=2) break; }
+  const R=[
+    [/ (veux|veut|voulons|voulez|veulent|peux|peut|pouvons|pouvez|peuvent|dois|doit|devons|devez|doivent) (ne )?(pas )?[a-zéè]+(er|ir|re|oir) /,"After vouloir, pouvoir and devoir, the next verb stays in the infinitive (-er, -ir, -re)."],
+    [/ ne .*? pas /,"Negation: <b>ne … pas</b> wraps around the conjugated verb."],
+    [/ voudrais /,"<b>je voudrais</b> = I would like. It's the polite way to ask for something."],
+    [/ on doit | il faut /,"<b>On doit</b> = <b>Il faut</b>: a rule for everyone."],
+    [/ qu' est ce que /,"<b>Qu'est-ce que</b> = what (literally “what is it that”)."],
+    [/(^| )est ce que /,"<b>Est-ce que</b> at the start turns a sentence into a question."],
+    [/ j' /,"je becomes <b>j'</b> before a vowel: j'étudie, j'adore."],
+    [/ au (bureau|restaurant|cinema|cinéma|bresil|brésil|canada|marche|marché|tennis) | au $/,"<b>au</b> = à + le, used before a masculine place or country."],
+    [/ à la | a la /,"<b>à la</b> before a feminine place (la gare, la piscine, la mer)."],
+    [/ à l' | a l' /,"<b>à l'</b> before a word starting with a vowel (l'école, l'aéroport)."],
+    [/ en (france|espagne|italie) /,"<b>en</b> before a feminine country (most end in -e)."],
+    [/ en (bus|métro|metro|taxi|train|avion|voiture|auto stop) /,"<b>en</b> + a transport you sit inside. But <b>à</b> pied, <b>à</b> vélo."],
+    [/ à (pied|velo|vélo) | a (pied|velo|vélo) /,"<b>à</b> pied / <b>à</b> vélo: you're on it, not inside it."],
+    [/ à (paris|rome|lyon|marseille) /,"<b>à</b> + a city."],
+    [/ chez /,"<b>chez</b> + a person: chez des amis, chez le dentiste, chez moi."],
+    [/ fai[st]? (du|de la|de l') | faisons (du|de la)| faites (du|de la)| font (du|de la)/,"faire <b>de</b> + activity: de + le → <b>du</b> (du tennis), <b>de la</b> (de la boxe)."],
+    [/ du /,"<b>du</b> = de + le (du tennis, du lait)."],
+    [/ de la /,"<b>de la</b> before a feminine word (de la boxe, de la natation)."],
+    [/ fait (beau|froid|chaud) /,"Weather uses <b>faire</b>: il fait beau, il fait froid."],
+  ];
+  const rules=[]; for(const [re,msg] of R) if(re.test(t) && rules.length<3 && !rules.includes(msg)) rules.push(msg);
+  out.unshift(...rules);
+  return out.length? `<ul>${out.map(x=>`<li>${x}</li>`).join("")}</ul>` : "";
+}
+function whyText(text){ if(!text) return ""; text=String(text).trim(); return /^\d+$/.test(text) ? `<p>${numWhy(+text)}</p>` : explain(text); }
 
 /* ---------- parcours (guided lessons) ---------- */
 const MC=(q,opts,a,say)=>({type:"mc",q,opts,a,say});
@@ -916,6 +979,21 @@ const LI=(fr,opts)=>({type:"mc",listen:fr,q:"What do you hear?",opts,a:fr});
 const TY=(q,answers,ph)=>({type:"type",q,answers,ph});
 const TI=(en,fr,extra)=>({type:"tiles",q:en,fr,extra:extra||[]});
 const MA=pairs=>({type:"match",pairs});
+const WHY={
+  "You talk to your teacher. Which “you”?":"Use <b>vous</b> with your teacher, a stranger, or a group. <b>tu</b> is only for friends, family and children.",
+  "You talk to your best friend.":"A friend gets <b>tu</b>. <b>vous</b> is for polite situations or for more than one person.",
+  "Marie and Léa →":"Only women → <b>elles</b>.",
+  "Paul and Marie →":"A mixed group → <b>ils</b>. One man in the group is enough to make it ils.",
+  "Alex (a man) →":"One man → <b>il</b> (one woman → elle).",
+  "Type the French for “we”":"we = <b>nous</b> (vous = you, polite or plural).",
+  "Type the French for “she”":"she = <b>elle</b> (he = il).",
+  "Which forms sound the same?":"-e, -es and -ent are silent, so <b>parle / parles / parlent</b> all sound like “parl”. Only -ons and -ez are heard.",
+  "C'est interdit =":"<b>interdit</b> = forbidden, like a no-smoking sign.",
+  "“How?” =":"<b>Comment ?</b> = how. Où = where, Quand = when, Pourquoi = why.",
+  "“In the afternoon” =":"<b>l'après-midi</b> = after (après) noon (midi).",
+  "Polite, in a café:":"<b>Je voudrais</b> (I would like) is the polite form. “Je veux” sounds like a demand.",
+  "“In the evening” =":"<b>le soir</b> = the evening.",
+};
 function cMC(v,p){ const V=VERBS[v], f=V.forms[p], who=pick(PERS[p]); const others=shuffle([...new Set(V.forms.filter(x=>x!==f))]).slice(0,3); return MC(`${esc(pronFor(p,f,who))}<span class="blank">&nbsp;</span><span class="inf">${esc(v)} · ${esc(V.en)}</span>`, others.concat(f), f, full(p,f,who)); }
 function cTY(v,p){ const V=VERBS[v], f=V.forms[p], who=pick(PERS[p]); return TY(`${esc(pronFor(p,f,who))}<span class="blank">&nbsp;</span><span class="inf">${esc(v)} · ${esc(V.en)}</span>`, [f, full(p,f,who)], "type the verb"); }
 function cLI(v,p){ const V=VERBS[v], fr=full(p,V.forms[p],PERS[p][0]);
@@ -1044,15 +1122,21 @@ function playLesson(idx){
     host.querySelector("#l-x").onclick=exit;
     return host.querySelector("#l-go");
   }
-  function feedback(res, s){
+  function feedback(res, s, given){
     const foot=host.querySelector("#l-foot");
     const correct = s.type==="tiles"? s.fr : s.type==="mc"? s.a : s.show || s.answers[0];
     const say = s.type==="tiles"? s.fr : s.type==="mc"? (s.listen || s.say) : (s.say || (s.answers&&s.answers[0]));
     if(res==="wrong"){ if(!s.retry) firstWrong++; steps.push(Object.assign({},s,{retry:true})); } else good++;
-    const cls = res==="ok"?"ok":res==="accent"?"accent":"wrong";
-    const msg = res==="ok"? pick(["Correct!","Très bien !","Parfait !","Bravo !","Exactement !"]) : res==="accent"? "Almost! Check the accents:" : "Correct answer:";
+    const cls = res==="wrong"?"wrong":"ok";
+    const msg = res==="wrong"? "Not quite. The answer is:" : pick(["Correct!","Très bien !","Parfait !","Bravo !","Exactement !"]);
+    let why="";
+    if(res==="wrong"){
+      const longest = s.answers ? s.answers.slice().sort((a,b)=>b.length-a.length)[0] : "";
+      const fill = s.q && /___/.test(s.q) ? s.q.replace(/<[^>]*>/g,"").replace(/\(.*?\)/g,"").replace("___", s.type==="mc"? s.a : s.answers[0]) : "";
+      why = WHY[s.q] ? `<p>${WHY[s.q]}</p>` : whyText(fill || (s.type==="tiles"? s.fr : s.type==="mc"? (s.say||s.listen||s.a) : (s.say||longest)));
+    }
     foot.className="lfoot "+cls;
-    foot.innerHTML=`<div class="fbtext"><b>${msg}</b>${res==="ok"?"":`<span class="correct">${esc(correct)}</span>`}${res==="wrong"?`<span class="small">This one comes back at the end.</span>`:""}</div><button class="btn ${res==="wrong"?"":"leaf"}" id="l-next">Continue</button>`;
+    foot.innerHTML=`<div class="fbtext"><b>${msg}</b>${res==="wrong"?`<span class="correct">${esc(correct)}</span>${given?`<span class="small">You answered: <s>${esc(given)}</s></span>`:""}${why?`<div class="why"><b>Why</b>${why}</div>`:""}<span class="small">This one comes back at the end.</span>`:""}${res==="accent"?`<span class="small">Accepted. With accents it's spelled <b>${esc(correct)}</b>.</span>`:""}</div><button class="btn ${res==="wrong"?"":"leaf"}" id="l-next">Continue</button>`;
     if(say && S.audio) speak(say);
     const n=foot.querySelector("#l-next"); n.focus(); n.onclick=()=>{ i++; render(); };
   }
@@ -1069,7 +1153,7 @@ function playLesson(idx){
       let chosen=null;
       host.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{ host.querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed","false")); b.setAttribute("aria-pressed","true"); chosen=opts[+b.dataset.k]; go.disabled=false; });
       if(s.listen) setTimeout(()=>speak(s.listen),200);
-      go.onclick=()=>{ host.querySelectorAll(".opt").forEach(x=>{ x.disabled=true; if(opts[+x.dataset.k]===s.a) x.classList.add("right"); else if(x.getAttribute("aria-pressed")==="true") x.classList.add("bad"); }); feedback(chosen===s.a?"ok":"wrong", s); };
+      go.onclick=()=>{ host.querySelectorAll(".opt").forEach(x=>{ x.disabled=true; if(opts[+x.dataset.k]===s.a) x.classList.add("right"); else if(x.getAttribute("aria-pressed")==="true") x.classList.add("bad"); }); feedback(chosen===s.a?"ok":"wrong", s, chosen); };
       return;
     }
     if(s.type==="type"){
@@ -1078,7 +1162,7 @@ function playLesson(idx){
       inp.oninput=()=>go.disabled=!inp.value.trim();
       host.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{ const a=inp.selectionStart??inp.value.length, e=inp.selectionEnd??a; inp.value=inp.value.slice(0,a)+b.dataset.ch+inp.value.slice(e); inp.focus(); inp.setSelectionRange(a+1,a+1); go.disabled=false; });
       let doneCheck=false;
-      const check=()=>{ if(doneCheck||!inp.value.trim()) return; doneCheck=true; inp.readOnly=true; feedback(s.custom? s.custom(inp.value) : grade(inp.value, s.answers), s); };
+      const check=()=>{ if(doneCheck||!inp.value.trim()) return; doneCheck=true; inp.readOnly=true; feedback(s.custom? s.custom(inp.value) : grade(inp.value, s.answers), s, inp.value.trim()); };
       host.querySelector("#l-form").onsubmit=e=>{e.preventDefault(); if(doneCheck){ host.querySelector("#l-next")?.click(); } else check(); };
       go.onclick=check; return;
     }
@@ -1095,7 +1179,7 @@ function playLesson(idx){
         go.disabled=!built.length;
       }
       draw();
-      go.onclick=()=>{ host.querySelectorAll(".tile").forEach(t=>t.disabled=true); feedback(norm(built.map(b=>b.t).join(" "))===norm(tokens.join(" "))?"ok":"wrong", s); };
+      go.onclick=()=>{ host.querySelectorAll(".tile").forEach(t=>t.disabled=true); feedback(strip(norm(built.map(b=>b.t).join(" ")))===strip(norm(tokens.join(" ")))?"ok":"wrong", s, built.map(b=>b.t).join(" ")); };
       return;
     }
     if(s.type==="match"){
