@@ -169,6 +169,7 @@ details.page{min-width:0}
 .xbtn{border:0;background:none;font-size:1.3rem;color:var(--muted);padding:2px 6px}
 .lbody{display:grid;gap:14px;min-width:0}
 .lbody .inf{color:var(--muted);font-size:.95rem}
+.lbody>.tag{justify-self:start}
 .teach{display:grid;gap:10px;line-height:1.6}
 .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
 .opt{display:flex;gap:10px;align-items:center;text-align:left;border:2px solid var(--line);border-bottom-width:4px;background:var(--card);border-radius:10px;padding:12px 14px;font-size:1.05rem;font-weight:700}
@@ -203,6 +204,9 @@ body.nohint .hint{display:none}
 .why ul{margin:0;padding-left:1.1em;display:grid;gap:4px}
 .why p{margin:0}
 .mean{font-size:.95rem;color:var(--ink)}
+.songlines{display:grid;gap:12px}
+.songline{display:grid;gap:6px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.songline .fr{font-family:var(--f-display);font-weight:700;font-size:1.15rem;line-height:1.35}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 
@@ -222,6 +226,7 @@ body.nohint .hint{display:none}
     <a href="#numbers">Nombres</a>
     <a href="#homework">Devoirs</a>
     <a href="#method">Méthode</a>
+    <a href="#song">Chanson</a>
   </nav>
 
   <!-- PATH -->
@@ -344,6 +349,63 @@ body.nohint .hint{display:none}
       <p class="small muted" style="margin-top:6px">Fill in from memory first, then press Check. Green is right, amber means only an accent is off, red shows the correction. Answers marked “model answer” are open questions: yours can differ and still be right.</p>
     </div>
     <div id="hw" style="display:grid;gap:12px"></div>
+  </section>
+
+  <!-- SONG -->
+  <section class="view" id="v-song" hidden>
+    <div id="so-map" style="display:grid;gap:18px">
+      <div class="panel" style="display:grid;gap:12px">
+        <div><p class="eyebrow">Chanson · Felhur x Andro · 2026</p><h2>Bourgeois jouissent</h2></div>
+        <p><b>Title:</b> “The bourgeois enjoy themselves.” <i>Jouir</i> means to enjoy or revel in something, and it can also mean to climax. The double meaning is deliberate.</p>
+        <p>It's a political rap about French elites and scandals. Scandals keep piling up, powerful people escape punishment, the media looks away, and the rich get richer. When people riot, the sympathy goes to the broken shop windows instead of to the people. In verse 2 the narrator escapes into a love story, then turns back to politics.</p>
+        <p class="small muted">Contains slang, drug references and some vulgar words. All of it is explained below.</p>
+      </div>
+
+      <details class="page"><summary>References you need to get the song</summary><div class="body"><div class="rules">
+        <div class="rule"><span class="k">Vandales</span><p>The Vandals were a Germanic tribe that sacked Rome in 455. It's also the word for vandals (rioters). The refrain asks: with so many scandals at the top, how can you blame the people who smash things?</p></div>
+        <div class="rule"><span class="k">chiens de garde</span><p>“Watchdogs.” A famous French term for journalists and intellectuals who protect the powerful, from Paul Nizan's book <i>Les Chiens de garde</i> (1932) and Serge Halimi's <i>Les Nouveaux Chiens de garde</i> (1997).</p></div>
+        <div class="rule"><span class="k">encolure blanche</span><p>A pun. <i>Encolure</i> is a collar or neckline, so this means “white collar” (<i>col blanc</i>): white-collar crime that the news never mentions. It also sounds like <b>en colère</b> (angry), which is the very next line.</p></div>
+        <div class="rule"><span class="k">Luigi Mangione</span><p>The American charged with killing the CEO of the health insurer UnitedHealthcare in New York in December 2024. For many people, he became a symbol of anger against the elite.</p></div>
+        <div class="rule"><span class="k">sans-dents</span><p>“The toothless”: an insult for poor people that former president François Hollande was reported to use, according to his ex-partner's 2014 book. Here it's used sarcastically.</p></div>
+        <div class="rule"><span class="k">cuillère</span><p>From <i>né avec une cuillère d'argent dans la bouche</i>, “born with a silver spoon in your mouth”. You need the right family.</p></div>
+        <div class="rule"><span class="k">compas</span><p>A pair of compasses. Probably a nod to the Freemasons' square-and-compass symbol, meaning you need the right networks too.</p></div>
+        <div class="rule"><span class="k">sans combat</span><p>From Sun Tzu's <i>The Art of War</i>: the best victory is to defeat the enemy without fighting.</p></div>
+        <div class="rule"><span class="k">vitrines</span><p>Shop windows. After riots, “all our thoughts go to the families of…” is what politicians say about victims. Here the victims are the shop windows: a sarcastic jab.</p></div>
+        <div class="rule"><span class="k">énarques</span><p>Graduates of the ENA, France's elite school for top civil servants (replaced in 2022). Their sons “se défoncent à la blanche”: get high on cocaine, with public money.</p></div>
+        <div class="rule"><span class="k">passeport diplomatique</span><p>A diplomatic passport usually means no searches at the border (<i>pas de fouille</i>).</p></div>
+        <div class="rule"><span class="k">Schumpeter</span><p>An Austrian economist who described democracy as little more than elites competing for votes. Even he would admit that this isn't democratic.</p></div>
+        <div class="rule"><span class="k">rire socratique</span><p>Socratic laughter or irony: mocking power by asking questions. That's what stops people from burning everything down.</p></div>
+      </div></div></details>
+
+      <details class="page"><summary>Slang &amp; vocabulary</summary><div class="body"><table class="conj" id="so-vocab"></table></div></details>
+
+      <details class="page"><summary>Grammar you already know (and a bit new)</summary><div class="body"><div class="rules">
+        <div class="rule"><span class="k">1 2 3</span><p>The refrain counts <b>un, deux, trois, quatre</b> scandals. That's your numbers lesson.</p></div>
+        <div class="rule"><span class="k">Comment</span><p><b>Comment blâmer…?</b> = How can you blame…? <i>Comment</i> = how (from <i>Où ? Comment ?</i>).</p></div>
+        <div class="rule"><span class="k">Faut</span><p><b>Faut</b> = <b>il faut</b> (= on doit), with the <i>il</i> dropped, as people do in speech. “Faut la bonne cuillère” = you need the right spoon.</p></div>
+        <div class="rule"><span class="k">puisse</span><p>A new form of <b>pouvoir</b>: <i>puisse</i> is the subjunctive, used after phrases like “the best move that… can make”. You'll learn it later; just recognise it as pouvoir.</p></div>
+        <div class="rule"><span class="k">faire</span><p><b>faire semblant</b> = to pretend. <i>Ils ne font même pas semblant</i> = they don't even pretend. That's faire plus <b>ne … pas</b>.</p></div>
+        <div class="rule"><span class="k">no ne</span><p>Rap and everyday speech drop the <b>ne</b>: <i>J'matte plus</i> = je <b>ne</b> mate plus (I don't watch anymore), <i>c'est pas</i> = ce n'est pas.</p></div>
+        <div class="rule"><span class="k">y a</span><p><b>Y a</b> / <b>y'a</b> = <b>il y a</b> (there is). <b>Paraît que</b> = il paraît que (apparently).</p></div>
+        <div class="rule"><span class="k">va + inf.</span><p><b>Qui va les sanctionner ?</b> = Who is going to punish them? aller + infinitive = “going to” (near future).</p></div>
+        <div class="rule"><span class="k">on</span><p><b>on</b> = we / people: <i>on préfère</i>, <i>on voit</i>, <i>on a besoin</i>.</p></div>
+        <div class="rule"><span class="k">petits mots</span><p><b>aux</b> familles (à + les), <b>dans la</b> ville, <b>à la</b> blanche, <b>de l'</b>argent public, <b>au</b> moins.</p></div>
+        <div class="rule"><span class="k">j' m' l' d'</span><p>Rap squeezes words together: <i>J'matte</i> = je mate, <i>m'fout</i> = me fout, <i>l'seum</i> = le seum, <i>d'garde</i> = de garde, <i>qu'c'est</i> = que c'est.</p></div>
+      </div></div></details>
+
+      <div class="panel" style="display:grid;gap:10px" id="so-paste">
+        <h3>1 · Add the lyrics</h3>
+        <p class="small muted">Copy the lyrics from Genius and paste them here. You can paste the whole page: headers like [Refrain] are used, and junk like “You might also like” is ignored. They're saved only in this browser.</p>
+        <textarea id="so-text" rows="8" style="width:100%;font:inherit;padding:10px;border:2px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink)" placeholder="[Refrain]&#10;Un, deux, trois…"></textarea>
+        <div class="row"><button class="btn leaf" id="so-save">Save lyrics</button><span class="small muted" id="so-status"></span></div>
+      </div>
+      <div class="panel" id="so-pathpanel" style="display:grid;gap:12px" hidden>
+        <div class="row" style="justify-content:space-between"><h3>2 · Learn it part by part</h3><button class="chip" id="so-edit">Edit lyrics</button></div>
+        <p class="small muted">Each part: read and listen (tap “Explain” for any line), build each line from tiles, fill in missing words, write what you hear, then write the part from memory. Parts unlock in order; tap a locked one to unlock it.</p>
+        <div id="so-nodes" style="display:grid;gap:14px"></div>
+      </div>
+    </div>
+    <div id="so-run"></div>
   </section>
 
   <!-- METHOD -->
@@ -1055,6 +1117,7 @@ const EN={
   "Est-ce que je peux avoir l'addition, s'il vous plaît ?":"Can I have the bill, please?",
 };
 function lessonMeaning(s){
+  if(s.lineKey){ const e=((S.song||{}).expl||{})[s.lineKey]; return e&&e.translation ? String(e.translation) : ""; }
   if(s.en) return s.en;
   if(s.q && EN[s.q]) return EN[s.q];
   if(s.listen){ if(/^\d+$/.test(s.listen)) return ""; return EN[s.listen] || conjMeaning(s.listen); }
@@ -1362,12 +1425,13 @@ function renderPath(){
   document.querySelectorAll("#pa-nodes .node").forEach(b=>b.onclick=()=>{ if(b.classList.contains("locked")){ S.unlocked=S.unlocked||{}; S.unlocked[LESSONS[+b.dataset.l].id]=true; save(); } playLesson(+b.dataset.l); });
 }
 let pathActive=false;
-function playLesson(idx){
-  const L=LESSONS[idx], host=document.getElementById("pa-run"), map=document.getElementById("pa-map");
+function playLesson(idx, opts){
+  opts=opts||{};
+  const L=opts.L||LESSONS[idx], host=document.getElementById(opts.host||"pa-run"), map=document.getElementById(opts.map||"pa-map");
   map.hidden=true; pathActive=true; window.scrollTo(0,0);
   const steps=L.teach.map(t=>Object.assign({type:"teach"},t)).concat(L.ex());
   const nEx=steps.filter(s=>s.type!=="teach").length; let i=0, good=0, firstWrong=0;
-  function exit(){ pathActive=false; host.innerHTML=""; map.hidden=false; renderPath(); }
+  function exit(){ pathActive=false; host.innerHTML=""; map.hidden=false; (opts.onExit||renderPath)(); }
   function frame(body, btnLabel, btnDisabled){
     host.innerHTML=`<div class="lesson"><div class="lhead"><button class="xbtn" id="l-x" aria-label="Leave lesson">✕</button><div class="progress" style="flex:1"><div style="width:${Math.round(100*good/nEx)}%"></div></div><span class="kbd">${esc(L.title)}</span></div>
       <div class="lbody">${body}</div><div class="lfoot" id="l-foot"><button class="btn leaf" id="l-go" ${btnDisabled?"disabled":""}>${btnLabel}</button></div></div>`;
@@ -1393,6 +1457,11 @@ function playLesson(idx){
     foot.innerHTML=`<div class="fbtext"><b>${msg}</b>${res==="wrong"?`<span class="correct">${esc(correct)}</span>${given?`<span class="small">You answered: <s>${esc(given)}</s></span>`:""}${meanHTML}${why?`<div class="why"><b>Why</b>${why}</div>`:""}<span class="small">This one comes back at the end.</span>`:meanHTML+(why?`<div class="why"><b>Why it's right</b>${why}</div>`:"")}${res==="accent"?`<span class="small">Accepted. Exact spelling: <b>${esc(correct)}</b></span>`:""}</div><button class="btn ${res==="wrong"?"":"leaf"}" id="l-next">Continue</button>`;
     if(say && S.audio) speak(say);
     const n=foot.querySelector("#l-next"); n.focus(); n.onclick=()=>{ i++; render(); };
+    if(s.lineKey && SAMPLE && !SAMPLE_OFF){
+      const exb=document.createElement("button"); exb.className="chip"; exb.textContent="Explain this line"; exb.style.marginRight="auto";
+      n.before(exb);
+      exb.onclick=()=>{ exb.remove(); const box=document.createElement("div"); box.className="why"; foot.querySelector(".fbtext").appendChild(box); explainInto(box, s.lineKey, s.ctx||[]); };
+    }
     if(res==="wrong" && s.type==="type" && given){
       const ov=document.createElement("button"); ov.className="chip"; ov.textContent="My answer is also correct"; ov.style.marginRight="auto";
       n.before(ov);
@@ -1418,6 +1487,7 @@ function playLesson(idx){
     if(s.type==="type"){
       const go=frame(`${s.retry?'<span class="tag new">Try again</span>':""}<div class="prompt">${s.q}</div><form id="l-form" autocomplete="off"><input class="answer" id="l-in" placeholder="${esc(s.ph||"en français…")}" autocapitalize="off" autocorrect="off" spellcheck="false"></form><div class="accents">${"é è ê à â ç ù û î ô ë ï œ".split(" ").map(c=>`<button type="button" data-ch="${c}">${c}</button>`).join("")}</div>`,"Check",true);
       const inp=host.querySelector("#l-in"); inp.focus();
+      if(s.speakFirst) setTimeout(()=>speak(s.speakFirst),200);
       inp.oninput=()=>go.disabled=!inp.value.trim();
       host.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{ const a=inp.selectionStart??inp.value.length, e=inp.selectionEnd??a; inp.value=inp.value.slice(0,a)+b.dataset.ch+inp.value.slice(e); inp.focus(); inp.setSelectionRange(a+1,a+1); go.disabled=false; });
       let doneCheck=false;
@@ -1456,6 +1526,7 @@ function playLesson(idx){
   }
   function finish(){
     pathActive=false;
+    if(opts.onFinish){ opts.onFinish(Math.round(100*(nEx-firstWrong)/nEx), host, exit); return; }
     const acc=Math.round(100*(nEx-firstWrong)/nEx), xp=10+(firstWrong===0?5:0);
     const first=!lessonState(L.id);
     S.path[L.id]={done:true,best:Math.max(acc,(lessonState(L.id)||{}).best||0)}; S.xp=(S.xp||0)+xp;
@@ -1472,7 +1543,7 @@ function playLesson(idx){
   render();
 }
 document.addEventListener("keydown", e=>{
-  if(!pathActive) return; const host=document.getElementById("pa-run");
+  if(!pathActive) return; const host=document.querySelector(".lesson")?.parentElement; if(!host) return;
   if(e.target.tagName==="INPUT") return;
   if(/^[1-4]$/.test(e.key)){ const o=host.querySelectorAll(".opt:not(:disabled)")[+e.key-1]; if(o){ o.click(); e.preventDefault(); } }
   if(e.key==="Enter"){ const b=host.querySelector("#l-next")||host.querySelector("#l-go:not(:disabled)"); if(b && document.activeElement!==b){ b.click(); e.preventDefault(); } }
@@ -1481,13 +1552,173 @@ document.getElementById("pa-unlock").onchange=e=>{ S.unlockAll=e.target.checked;
 document.getElementById("pa-unlock").checked=!!S.unlockAll;
 
 
+/* ---------- chanson ---------- */
+const SONG_VOCAB=[
+ ["un scandale","a scandal",""],["un haut fonctionnaire","a senior civil servant",""],["cavaler","to run off, be on the run","slang"],["jouir","to enjoy / revel (also: to climax)",""],["avaler","to swallow",""],["blâmer","to blame",""],
+ ["mater","to watch","slang"],["les infos","the news",""],["foutre","to put / to do","vulgar"],["le seum","bitterness, rage (“ça me fout le seum” = it makes me sick)","slang, from Arabic"],["festoyer","to feast",""],["en colère","angry",""],
+ ["s'additionner","to add up",""],["les bourges","the rich, the bourgeois","slang"],["attentionné","considerate, caring",""],["faire semblant","to pretend",""],["juger / la sentence","to judge / the sentence",""],["moche","ugly",""],
+ ["l'ascendance","ancestry, lineage",""],["une cuillère","a spoon",""],["un compas","a pair of compasses",""],["soumettre","to subdue",""],["sans combat","without a fight",""],["péta","to hit / to rob (verlan of taper)","slang"],
+ ["une émeute","a riot",""],["une vitrine","a shop window",""],["embrasser","to kiss",""],["auprès de","close to",""],["s'encrasser","to get clogged / dirty",""],["un crâne","a skull",""],
+ ["un énarque","an ENA graduate (top civil servant)",""],["se défoncer","to get high","slang"],["la blanche","cocaine","slang"],["une fouille","a search (police, border)",""],["contrit","contrite, sorry",""],["foutre le feu","to set fire to","vulgar"],
+];
+let SAMPLE=null, SAMPLE_OFF=false;
+(async()=>{ try{ if(window.claude && window.claude.use){ SAMPLE=await window.claude.use("sample"); if(SAMPLE && !document.getElementById("v-song").hidden) renderSong(); } }catch(e){ SAMPLE=null; } })();
+function songState(){ S.song=S.song||{raw:"",done:{},expl:{},unlocked:{}}; S.song.done=S.song.done||{}; S.song.expl=S.song.expl||{}; S.song.unlocked=S.song.unlocked||{}; return S.song; }
+function parseSong(raw){
+  const lines=raw.replace(/\r/g,"").replace(/\[([^\]\n]+)\]\(https?:[^)\s]+\)/g,"$1").split("\n").map(l=>l.replace(/\s+/g," ").trim());
+  const secs=[]; let cur=null, skip=false, stanza=null;
+  for(const l of lines){
+    if(/^embed$/i.test(l)) break;
+    if(/^you might also like$/i.test(l)){ skip=true; continue; }
+    const h=l.match(/^\[(.+)\]$/);
+    if(h){ skip=false; if(/^paroles/i.test(h[1])) continue; cur={name:h[1].replace(/\s*:.*$/,""),stanzas:[]}; secs.push(cur); stanza=null; continue; }
+    if(skip) continue;
+    if(!l){ stanza=null; continue; }
+    if(/^\d+$/.test(l)) continue;
+    if(!cur){ cur={name:"Chanson",stanzas:[]}; secs.push(cur); }
+    if(!stanza){ stanza=[]; cur.stanzas.push(stanza); }
+    stanza.push(l);
+  }
+  const parts=[], seen=[];
+  const count={};
+  /* a line counts as already learned if it matches an earlier one, or differs from it by a single word */
+  const isSeen=l=>{ const A=loose(l).split(" "); return seen.some(x=>{ const B=loose(x).split(" "); if(A.length!==B.length) return false; let d=0; for(let i=0;i<A.length;i++) if(A[i]!==B[i]) d++; return d<=1; }); };
+  for(const sec of secs){
+    for(const st of sec.stanzas){
+      const uniq=[]; st.forEach(x=>{ if(!isSeen(x)){ uniq.push(x); seen.push(x); } });
+      if(!uniq.length) continue;
+      for(let k=0;k<uniq.length;k+=4){
+        const chunk=uniq.slice(k,k+4);
+        count[sec.name]=(count[sec.name]||0)+1;
+        parts.push({name:sec.name, n:count[sec.name], lines:chunk, id:"s:"+chunk[0].slice(0,40)});
+      }
+    }
+  }
+  const multi={}; parts.forEach(p=>multi[p.name]=(multi[p.name]||0)+1);
+  parts.forEach(p=>{ p.title = multi[p.name]>1 ? `${p.name} · ${p.n}` : p.name; });
+  return parts;
+}
+function firstLetters(line){ return line.split(" ").map(w=>{ const m=w.match(/^([^A-Za-zÀ-ÿ]*)([A-Za-zÀ-ÿ])(.*)$/); return m? m[1]+m[2]+m[3].replace(/[A-Za-zÀ-ÿ]/g,"_") : w; }).join(" "); }
+function songPartLesson(part, allLines){
+  const lines=part.lines;
+  const lineHTML = l => `<div class="songline"><div class="fr">${esc(l)}</div><div class="row">${sayBtn(l,"Listen")}${hasTTS?`<button type="button" class="speak" data-say="${esc(l)}" data-slow>Slowly</button>`:""}${SAMPLE&&!SAMPLE_OFF?`<button type="button" class="chip" data-explain="${esc(l)}">Explain</button>`:""}</div><div class="why" hidden></div></div>`;
+  const teach=[{h:`${part.title}: read & listen`, body:`<p class="small muted">Listen to each line and say it out loud. Tap Explain to see what it means, word by word.</p><div class="songlines">${lines.map(lineHTML).join("")}</div>`}];
+  const ex=()=>{
+    const out=[], others=allLines.filter(x=>!lines.includes(x)).join(" ").split(" ").filter(w=>w.length>2);
+    const K=knownWords();
+    lines.forEach((l,k)=>{
+      const ctx=lines.slice(Math.max(0,k-1),k+2);
+      const meta={lineKey:l, ctx};
+      const toks=l.split(" ");
+      if(toks.length<=14) out.push(Object.assign(TI("Put the words of this line in order", l, shuffle(others.slice()).slice(0,2)),meta,{q:"Put the words of this line in order"}));
+      const cands=toks.map((t,j)=>({t:t.replace(/[.,!?;:«»]/g,""),j})).filter(o=>o.t.length>=4 && !o.t.includes("'") && !K.has(strip(o.t.toLowerCase())));
+      if(cands.length){ const c=pick(cands); const shown=toks.map((t,j)=>j===c.j? t.replace(c.t,"\u0000") : t).join(" ");
+        out.push(Object.assign(TY(`${esc(shown).replace("\u0000",'<span class="blank">&nbsp;</span>')}<span class="inf">Type the missing word</span>`, [c.t, l], "the missing word"),meta,{show:c.t, say:l})); }
+    });
+    if(hasTTS) shuffle(lines.slice()).forEach(l=>out.push(Object.assign({type:"type", q:`🎧 Write the line you hear<span class="inf">${sayBtn(l,"Replay")} <button type="button" class="speak" data-say="${esc(l)}" data-slow>Slowly</button></span>`, answers:[l], show:l, say:l, ph:"écrivez la ligne…", speakFirst:l},{lineKey:l, ctx:lines})));
+    lines.forEach((l,k)=>out.push(Object.assign(TY(`${k?`<span class="inf">After: “${esc(lines[k-1])}”</span>`:`<span class="inf">First line of ${esc(part.title)}</span>`}<span style="font-family:var(--f-body);letter-spacing:.06em;font-size:1.1rem">${esc(firstLetters(l))}</span><span class="inf">Write the line from memory (first letters given)</span>`, [l], "from memory…"),{lineKey:l, ctx:lines, show:l, say:l})));
+    return out;
+  };
+  return {id:part.id, title:part.title, teach, ex};
+}
+function songFinalLesson(parts){
+  const all=parts.flatMap(p=>p.lines);
+  return {id:"s:final", title:"Toute la chanson", teach:[{h:"The whole song from memory", body:`<p>Every line in order. You only get the line before it as a cue. Missed lines come back at the end.</p>`}],
+    ex:()=>all.map((l,k)=>Object.assign(TY(`<span class="inf">${k?`After: “${esc(all[k-1])}”`:"The first line of the song"}</span><span class="inf">Write the next line</span>`, [l], "the next line…"),{lineKey:l, ctx:all.slice(Math.max(0,k-1),k+2), show:l, say:l}))};
+}
+function explainPrompt(line, ctx){
+  return `You are a friendly French teacher for an English-speaking beginner (level A1). They know the present tense of aller, faire, vouloir, pouvoir, devoir, croire and -er verbs, numbers, and à/au/en/du/de la. They are studying the French political rap song "Bourgeois jouissent" by Felhur x Andro, about French elites, scandals and riots.
+
+Surrounding lines for context:
+${ctx.join("\n")}
+
+Explain ONLY this line:
+${line}
+
+Reply with only JSON in this shape:
+{"translation":"natural English translation","literal":"rough word-for-word gloss","words":[{"fr":"word or short expression from the line","en":"meaning","note":"slang/verlan/grammar note, or empty"}],"grammar":"1-2 sentences linking the line's grammar to what a beginner knows (e.g. dropped ne, il faut, on, contractions)","culture":"one sentence on any reference or wordplay, or empty"}
+Keep it short and simple. Cover every word that a beginner wouldn't know.`;
+}
+async function explainInto(box, line, ctx){
+  box.hidden=false; const sst=songState();
+  const show=d=>{
+    box.textContent="";
+    const add=(tag,txt,cls)=>{ const el=document.createElement(tag); el.textContent=txt; if(cls) el.className=cls; box.appendChild(el); return el; };
+    if(d.translation){ const p=add("p",""); const b=document.createElement("b"); b.textContent=String(d.translation); p.append("Means: ",b); }
+    if(d.literal) add("p","Word for word: "+String(d.literal),"small muted");
+    if(Array.isArray(d.words) && d.words.length){ const ul=document.createElement("ul"); d.words.slice(0,14).forEach(w=>{ const li=document.createElement("li"); const b=document.createElement("b"); b.textContent=String(w.fr||""); li.append(b," = "+String(w.en||"")+(w.note?` (${String(w.note)})`:"")); ul.appendChild(li); }); box.appendChild(ul); }
+    if(d.grammar) add("p","Grammar: "+String(d.grammar));
+    if(d.culture) add("p","Reference: "+String(d.culture),"small");
+  };
+  if(sst.expl[line]){ show(sst.expl[line]); return; }
+  if(!SAMPLE || SAMPLE_OFF){ box.textContent="Explanations need Claude, which isn't available in this view."; return; }
+  box.textContent="Thinking…";
+  try{
+    const d=await SAMPLE.json(explainPrompt(line, ctx), {cache:{gcTime:86400000}});
+    if(!d || typeof d!=="object") throw {code:"invalid_json"};
+    sst.expl[line]={translation:d.translation||"", literal:d.literal||"", words:Array.isArray(d.words)?d.words:[], grammar:d.grammar||"", culture:d.culture||""}; save(); show(sst.expl[line]);
+  }catch(e){
+    const c=e&&e.code;
+    if(["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed"].includes(c)){ SAMPLE_OFF=true; box.textContent="Explanations are turned off for this page."; document.querySelectorAll("[data-explain]").forEach(b=>b.remove()); }
+    else if(c==="rate_limited") box.textContent="Too many requests right now. Try again in a little while.";
+    else box.textContent="Couldn't get an explanation. Tap Explain to try again.";
+  }
+}
+document.addEventListener("click", e=>{
+  const b=e.target.closest("[data-explain]"); if(!b) return;
+  const wrap=b.closest(".songline"); const box=wrap.querySelector(".why");
+  const all=[...b.closest(".songlines").querySelectorAll(".fr")].map(x=>x.textContent);
+  const line=b.getAttribute("data-explain"); const k=all.indexOf(line);
+  explainInto(box, line, all.slice(Math.max(0,k-1),k+2));
+});
+function renderSong(){
+  const st=songState();
+  const vt=document.getElementById("so-vocab");
+  if(!vt.innerHTML) vt.innerHTML=SONG_VOCAB.map(([f,e,t])=>`<tr><td style="width:auto;color:var(--ink)"><b>${esc(f)}</b></td><td>${esc(e)}${t?` <span class="tag" style="text-transform:none">${esc(t)}</span>`:""}</td></tr>`).join("");
+  const ta=document.getElementById("so-text"), paste=document.getElementById("so-paste"), pp=document.getElementById("so-pathpanel");
+  const parts = st.raw ? parseSong(st.raw) : [];
+  paste.hidden = !!(st.raw && parts.length) && !st.editing;
+  pp.hidden = !(st.raw && parts.length);
+  if(!paste.hidden && !ta.value) ta.value = st.raw||"";
+  document.getElementById("so-status").textContent = st.raw ? `${parts.reduce((n,p)=>n+p.lines.length,0)} lines in ${parts.length} parts` : "";
+  if(!parts.length) return;
+  const all=parts.flatMap(p=>p.lines);
+  const lessons=parts.map(p=>songPartLesson(p, all)).concat(all.length?[songFinalLesson(parts)]:[]);
+  const cur=lessons.findIndex(L=>!st.done[L.id]);
+  const offs=[0,36,60,36,0];
+  document.getElementById("so-nodes").innerHTML=lessons.map((L,i)=>{
+    const stt = st.done[L.id] ? "done" : i===cur ? "current" : st.unlocked[L.id] ? "open" : "locked";
+    return `<button class="node ${stt}" style="--x:${offs[i%5]}px" data-sl="${i}"><span class="dot">${stt==="done"?"✓":stt==="locked"?"🔒":i+1}</span><span class="nlabel"><b>${esc(L.title)}</b><span class="small muted">${stt==="done"?"Done · tap to practise":stt==="current"?"Start here":stt==="locked"?"🔓 Tap to unlock":"Unlocked"}</span></span></button>`;
+  }).join("");
+  document.querySelectorAll("#so-nodes .node").forEach(b=>b.onclick=()=>{
+    const i=+b.dataset.sl, L=lessons[i];
+    if(b.classList.contains("locked")){ st.unlocked[L.id]=true; save(); }
+    window.scrollTo(0,0);
+    playLesson(0,{L, host:"so-run", map:"so-map", onExit:renderSong, onFinish:(acc,host,exit)=>{
+      const first=!st.done[L.id]; st.done[L.id]={acc}; S.xp=(S.xp||0)+10+(acc===100?5:0); save();
+      const nxt=i+1<lessons.length?i+1:null;
+      host.innerHTML=`<div class="lesson done"><span class="eyebrow">${first?"Part learned":"Practice done"}</span><span class="score">${acc}%</span><p>right first time.</p><div class="row" style="justify-content:center">${nxt!==null?`<button class="btn leaf" id="so-next">Next: ${esc(lessons[nxt].title)}</button>`:""}<button class="btn ghost" id="so-back">Back to the song</button></div></div>`;
+      host.querySelector("#so-back").onclick=exit;
+      const nb=host.querySelector("#so-next"); if(nb){ nb.focus(); nb.onclick=()=>{ host.innerHTML=""; renderSong(); document.querySelector(`#so-nodes [data-sl="${nxt}"]`).click(); }; }
+    }});
+  });
+}
+document.getElementById("so-save").onclick=()=>{
+  const st=songState(), raw=document.getElementById("so-text").value.trim();
+  const parts=parseSong(raw);
+  if(!parts.length){ document.getElementById("so-status").textContent="No lyrics found. Paste the text that includes the lines of the song."; return; }
+  st.raw=raw; st.editing=false; save(); renderSong();
+};
+document.getElementById("so-edit").onclick=()=>{ const st=songState(); st.editing=true; document.getElementById("so-text").value=st.raw; renderSong(); document.getElementById("so-text").focus(); };
+
 /* ---------- router & init ---------- */
-const VIEWS=["path","today","verbs","phrases","numbers","homework","method"];
+const VIEWS=["path","today","verbs","phrases","numbers","homework","method","song"];
 function route(){
   const h=(location.hash||"#path").slice(1); const v=VIEWS.includes(h)?h:"path";
   VIEWS.forEach(x=>document.getElementById("v-"+x).hidden = x!==v);
   document.querySelectorAll(".tabs a").forEach(a=>a.setAttribute("aria-current", a.getAttribute("href")==="#"+v?"page":"false"));
   if(v==="today") refreshToday();
+  if(v==="song") renderSong();
   if(v==="path"){ renderPath(); const alive=S.lastDay===todayStr()||S.lastDay===todayStr(new Date(Date.now()-864e5)); document.getElementById("pa-streak").textContent=alive?S.streak:0; }
 }
 window.addEventListener("hashchange", route);
