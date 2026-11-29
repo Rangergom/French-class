@@ -195,6 +195,9 @@ details.page{min-width:0}
 .fbtext{display:grid;gap:2px;min-width:0}
 .fbtext .correct{font-family:var(--f-display);font-size:1.2rem;font-weight:700;color:var(--ink)}
 body.nohint .hint{display:none}
+.volume{display:flex;align-items:center;gap:8px}
+.volume input{width:120px;accent-color:var(--leaf)}
+#vol-val{min-width:3.2em;font-variant-numeric:tabular-nums}
 .why{display:grid;gap:6px;font-size:.92rem;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;text-align:left}
 .why>b{font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .why ul{margin:0;padding-left:1.1em;display:grid;gap:4px}
@@ -209,6 +212,7 @@ body.nohint .hint{display:none}
       <h1>Le monde <span>de François</span></h1>
       <p class="sub">Built from your homework: lessons 16, 24, 31, 33, 39, 40, 41 and your handwritten verb page.</p>
     </div>
+    <label class="volume" for="vol"><span aria-hidden="true" id="vol-icon">🔊</span><span class="small muted">Voice</span><input type="range" id="vol" min="0" max="100" step="5" aria-label="Voice volume"><span class="small muted" id="vol-val">100%</span></label>
   </header>
   <nav class="tabs" aria-label="Sections">
     <a href="#path">Parcours</a>
@@ -644,7 +648,7 @@ function full(p, form, which){ return pronFor(p,form,which)+form; }
 let voice=null; const hasTTS = "speechSynthesis" in window;
 function loadVoice(){ if(!hasTTS) return; const vs=speechSynthesis.getVoices(); voice = vs.find(v=>/^fr[-_]FR/i.test(v.lang)) || vs.find(v=>/^fr/i.test(v.lang)) || null; }
 if(hasTTS){ loadVoice(); speechSynthesis.onvoiceschanged=loadVoice; }
-function speak(text, slow){ if(!hasTTS) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang="fr-FR"; if(voice) u.voice=voice; u.rate=slow?0.6:0.9; speechSynthesis.speak(u);}catch(e){} }
+function speak(text, slow){ if(!hasTTS) return; try{ speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang="fr-FR"; if(voice) u.voice=voice; u.rate=slow?0.6:0.9; const vol=(typeof S.vol==="number")?S.vol:1; if(vol<=0) return; u.volume=vol; speechSynthesis.speak(u);}catch(e){} }
 document.addEventListener("click", e=>{ const b=e.target.closest("[data-say]"); if(b){ e.preventDefault(); speak(b.getAttribute("data-say"), b.hasAttribute("data-slow")); }});
 const sayBtn = (t,label) => hasTTS ? `<button type="button" class="speak" data-say="${esc(t)}">${label||"Écouter"}</button>` : "";
 
@@ -1488,6 +1492,12 @@ function route(){
 }
 window.addEventListener("hashchange", route);
 document.getElementById("start-today").onclick=startToday;
+const volEl=document.getElementById("vol");
+function showVol(){ const v=Math.round(((typeof S.vol==="number")?S.vol:1)*100); volEl.value=v; document.getElementById("vol-val").textContent=v+"%"; document.getElementById("vol-icon").textContent= v===0?"🔇":v<50?"🔉":"🔊"; }
+volEl.oninput=()=>{ S.vol=(+volEl.value)/100; save(); showVol(); };
+volEl.onchange=()=>{ if(S.vol>0) speak("Bonjour !"); };
+if(!hasTTS) volEl.closest(".volume").hidden=true;
+showVol();
 const oa=document.getElementById("opt-audio"); oa.checked=S.audio&&hasTTS; oa.disabled=!hasTTS; oa.onchange=()=>{S.audio=oa.checked; save();};
 const oe=document.getElementById("opt-er"); oe.checked=S.er; oe.onchange=()=>{S.er=oe.checked; save(); refreshToday();};
 const hintBoxes=document.querySelectorAll(".opt-hint");
