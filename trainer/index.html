@@ -1099,6 +1099,95 @@ function conjLesson(v,extra){ const ps=persons(6); return [cMC(v,ps[0]), cMC(v,p
 const cards = v => [0,1,2,3,4,5].map(p=>"c|"+v+"|"+p);
 const group = g => PHRASES[g].map((_,i)=>"p|"+g+"|"+i);
 
+/* free-writing pool: [english, accepted french…] */
+const FREE=[
+ ["I speak French.","Je parle français."],
+ ["Do you (vous) speak English?","Vous parlez anglais ?","Parlez-vous anglais ?"],
+ ["We work in the morning.","Nous travaillons le matin.","On travaille le matin.","Le matin, nous travaillons."],
+ ["In the evening, they watch TV.","Le soir, ils regardent la télé.","Ils regardent la télé le soir."],
+ ["What do you (vous) do at noon?","Qu'est-ce que vous faites à midi ?","Que faites-vous à midi ?"],
+ ["At noon, I eat at the canteen.","À midi, je mange à la cantine.","Je mange à la cantine à midi."],
+ ["She studies French in the afternoon.","Elle étudie le français l'après-midi.","L'après-midi, elle étudie le français."],
+ ["I work at home.","Je travaille chez moi.","Je travaille à la maison."],
+ ["We don't watch television.","Nous ne regardons pas la télévision.","On ne regarde pas la télévision."],
+ ["He finishes at midnight.","Il termine à minuit.","Il finit à minuit."],
+ ["What do you (tu) do in the morning?","Qu'est-ce que tu fais le matin ?","Tu fais quoi le matin ?"],
+ ["Where are you (tu) going?","Tu vas où ?","Où vas-tu ?","Où est-ce que tu vas ?"],
+ ["I'm going to the cinema tonight.","Je vais au cinéma ce soir.","Ce soir, je vais au cinéma."],
+ ["We are going to Spain by train.","Nous allons en Espagne en train.","On va en Espagne en train."],
+ ["They are going to Canada by plane.","Ils vont au Canada en avion."],
+ ["She goes to the office on foot.","Elle va au bureau à pied."],
+ ["Are you (vous) going to the beach this summer?","Vous allez à la plage cet été ?","Allez-vous à la plage cet été ?"],
+ ["I'm not going to school today.","Je ne vais pas à l'école aujourd'hui.","Aujourd'hui, je ne vais pas à l'école."],
+ ["How are you (vous) going to the airport?","Comment allez-vous à l'aéroport ?","Vous allez à l'aéroport comment ?","Comment est-ce que vous allez à l'aéroport ?"],
+ ["We're going to friends' place.","Nous allons chez des amis.","On va chez des amis."],
+ ["I'm going to Paris by car.","Je vais à Paris en voiture."],
+ ["He goes to the university by bike.","Il va à l'université à vélo.","Il va à l'université en vélo."],
+ ["What sport do you (vous) do?","Qu'est-ce que vous faites comme sport ?","Quel sport faites-vous ?","Vous faites quel sport ?"],
+ ["I go swimming.","Je fais de la natation."],
+ ["My brother plays football.","Mon frère fait du football.","Mon frère joue au football.","Mon frère fait du foot.","Mon frère joue au foot."],
+ ["We do the shopping on Saturday.","Nous faisons les courses le samedi.","On fait les courses le samedi.","Nous faisons les courses samedi.","Le samedi, nous faisons les courses."],
+ ["Who does the dishes?","Qui fait la vaisselle ?"],
+ ["You (tu) don't make the bed.","Tu ne fais pas le lit."],
+ ["It's nice weather today.","Il fait beau aujourd'hui.","Aujourd'hui, il fait beau."],
+ ["It's very hot.","Il fait très chaud."],
+ ["What are you (tu) doing this weekend?","Qu'est-ce que tu fais ce week-end ?","Tu fais quoi ce week-end ?"],
+ ["They (f.) do DIY.","Elles font du bricolage."],
+ ["I do the cooking and you (vous) do the housework.","Je fais la cuisine et vous faites le ménage."],
+ ["I want to travel around the world.","Je veux faire le tour du monde."],
+ ["Do you (tu) want to come with me?","Tu veux venir avec moi ?","Veux-tu venir avec moi ?"],
+ ["We don't want to leave.","Nous ne voulons pas partir.","On ne veut pas partir."],
+ ["I would like a coffee, please.","Je voudrais un café, s'il vous plaît."],
+ ["Would you (vous) like some sugar?","Vous voulez du sucre ?","Voulez-vous du sucre ?","Vous voudriez du sucre ?"],
+ ["The children want to play.","Les enfants veulent jouer."],
+ ["What do you (vous) want to do?","Qu'est-ce que vous voulez faire ?","Que voulez-vous faire ?"],
+ ["She doesn't want to go out because it's cold.","Elle ne veut pas sortir parce qu'il fait froid."],
+ ["Can I come in?","Je peux entrer ?","Puis-je entrer ?"],
+ ["Can you (vous) repeat, please?","Vous pouvez répéter, s'il vous plaît ?","Pouvez-vous répéter, s'il vous plaît ?"],
+ ["I can't come tomorrow.","Je ne peux pas venir demain.","Demain, je ne peux pas venir."],
+ ["We can take the metro.","Nous pouvons prendre le métro.","On peut prendre le métro."],
+ ["You (vous) can't smoke here.","Vous ne pouvez pas fumer ici.","Ici, vous ne pouvez pas fumer."],
+ ["Can I have the bill, please?","Est-ce que je peux avoir l'addition, s'il vous plaît ?","Je peux avoir l'addition, s'il vous plaît ?","Puis-je avoir l'addition, s'il vous plaît ?"],
+ ["With my phone, I can take photos.","Avec mon téléphone, je peux prendre des photos.","Je peux prendre des photos avec mon téléphone."],
+ ["Can they (m.) do the shopping?","Ils peuvent faire les courses ?","Peuvent-ils faire les courses ?"],
+ ["I have to leave at ten o'clock.","Je dois partir à dix heures.","Je dois partir à 10 heures.","Je dois partir à 10 h."],
+ ["You (tu) must do your homework.","Tu dois faire tes devoirs."],
+ ["We have to take a taxi.","Nous devons prendre un taxi.","On doit prendre un taxi."],
+ ["She has to go to the dentist.","Elle doit aller chez le dentiste."],
+ ["Everyone must respect the law.","On doit respecter la loi.","Il faut respecter la loi.","Tout le monde doit respecter la loi."],
+ ["They (m.) must book their tickets.","Ils doivent réserver leurs billets."],
+ ["What do you (vous) have to do before leaving?","Qu'est-ce que vous devez faire avant de partir ?","Que devez-vous faire avant de partir ?"],
+ ["I think so.","Je crois que oui."],
+ ["I don't think so.","Je crois que non.","Je ne crois pas."],
+ ["Do you (tu) believe me?","Tu me crois ?","Me crois-tu ?"],
+ ["We believe it's true.","Nous croyons que c'est vrai.","On croit que c'est vrai."],
+ ["How much does it cost?","Combien ça coûte ?","C'est combien ?","Ça coûte combien ?","Combien est-ce que ça coûte ?"],
+ ["It costs 25 euros.","Ça coûte vingt-cinq euros.","Ça coûte 25 euros.","C'est vingt-cinq euros.","C'est 25 euros."],
+ ["I start at six o'clock.","Je commence à six heures.","Je commence à 6 heures.","Je commence à 6 h."],
+ ["I'd like to, but I can't: I have to work.","Je voudrais bien, mais je ne peux pas : je dois travailler.","Je voudrais bien mais je ne peux pas, je dois travailler."],
+ ["I'm going to the swimming pool. Do you (tu) want to come?","Je vais à la piscine. Tu veux venir ?","Je vais à la piscine. Veux-tu venir ?"],
+ ["We want to go to Italy, but we have to work.","Nous voulons aller en Italie, mais nous devons travailler.","On veut aller en Italie, mais on doit travailler."],
+ ["Can we go to the restaurant tonight?","On peut aller au restaurant ce soir ?","Nous pouvons aller au restaurant ce soir ?","Pouvons-nous aller au restaurant ce soir ?"],
+ ["When it's nice weather, we go for a walk.","Quand il fait beau, nous faisons une promenade.","Quand il fait beau, on fait une promenade.","Quand il fait beau, nous nous promenons."],
+];
+/* add the variants people naturally write: est-ce que questions, télé/télévision, ils/elles for "they" */
+function expandFree(list, en){
+  const out=new Set(list);
+  for(const a of list){
+    if(/\?\s*$/.test(a) && !/^(est-ce|qu'|que |où|comment|combien|qui|quel|[a-zé]+-(tu|vous|il|ils|elle|nous|je)\b|puis-je)/i.test(a)){
+      const lower=a.charAt(0).toLowerCase()+a.slice(1);
+      out.add((/^(il|elle|ils|elles|on)\b/.test(lower)?"Est-ce qu'":"Est-ce que ")+lower);
+    }
+  }
+  for(let pass=0;pass<2;pass++) for(const a of [...out]){
+    if(/la télévision/.test(a)) out.add(a.replace(/la télévision/g,"la télé"));
+    if(/la télé(?!vision)/.test(a)) out.add(a.replace(/la télé(?!vision)/g,"la télévision"));
+    if(/\(m\.\)/.test(en||"")) continue;
+    if(/(^|[' ])Ils /.test(a)) out.add(a.replace(/(^|[' ])Ils /,"$1Elles "));
+    if(/(^|[' ])ils /.test(a)) out.add(a.replace(/(^|[' ])ils /,"$1elles "));
+  }
+  return [...out];
+}
 const LESSONS=[
  {id:"pron", unit:"Les bases", title:"Les pronoms", teach:[
    {h:"Who is doing it?", body:`<table class="conj" style="max-width:340px"><tr><td>je</td><td>I</td></tr><tr><td>tu</td><td>you (one friend)</td></tr><tr><td>il / elle</td><td>he / she</td></tr><tr><td>nous</td><td>we</td></tr><tr><td>vous</td><td>you (polite, or more than one)</td></tr><tr><td>ils / elles</td><td>they (ils = men or mixed, elles = only women)</td></tr></table>`, ex:["je","tu","il","elle","nous","vous","ils","elles"]},
@@ -1118,11 +1207,6 @@ const LESSONS=[
  {id:"n69", unit:"Les nombres", title:"20 à 69", teach:[
    {h:"The tens", body:`<p><b>20</b> vingt · <b>30</b> trente · <b>40</b> quarante · <b>50</b> cinquante · <b>60</b> soixante</p><p>With 1 you say <b>et un</b>: vingt et un, trente et un. Otherwise use a hyphen: vingt-deux, trente-cinq.</p>`, ex:["vingt et un","trente-deux","quarante-cinq","cinquante-huit","soixante-trois"]}],
   ex:()=>[MC("21 =",["vingt-un","vingt et un","deux-un","vingt et une"],"vingt et un","21")].concat(numLesson(20,69))},
- {id:"n100", unit:"Les nombres", title:"70 à 100 · les prix", seed:group("croire + nombres").slice(4), teach:[
-   {h:"70–79: 60 + 10…", body:`<p><b>70</b> soixante-dix · <b>71</b> soixante et onze · <b>72</b> soixante-douze · <b>77</b> soixante-dix-sept</p>`, ex:["soixante-dix","soixante et onze","soixante-douze","soixante-dix-sept"]},
-   {h:"80–99: 4 × 20…", body:`<p><b>80</b> quatre-vingts · <b>81</b> quatre-vingt-un (no “et”, no s) · <b>90</b> quatre-vingt-dix · <b>91</b> quatre-vingt-onze · <b>99</b> quatre-vingt-dix-neuf · <b>100</b> cent</p>`, ex:["quatre-vingts","quatre-vingt-un","quatre-vingt-dix","quatre-vingt-onze","cent"]},
-   {h:"Prices", body:`<p><i>Combien ça coûte ?</i> / <i>C'est combien ?</i> → <i>Ça coûte dix euros.</i> / <i>C'est dix euros.</i></p><p>Liaison: un‿euro (n), deux‿euros (z), dix‿euros (z).</p>`, ex:["Combien ça coûte ?","Ça coûte dix euros."]}],
-  ex:()=>[MC("80 =",["quatre-vingt","quatre-vingts","huitante","quatre-vingt-dix"],"quatre-vingts","80"), MC("71 =",["soixante-onze","soixante et onze","septante et un","soixante-dix-un"],"soixante et onze","71"), TI("How much does it cost?","Combien ça coûte ?",["coûtent","quel"])].concat(numLesson(70,100))},
  {id:"aller", unit:"Aller", title:"Je vais, tu vas…", seed:cards("aller"), teach:[
    {h:"aller = to go", body:`<p>Completely irregular. Learn it as a chant: <b>vais, vas, va, allons, allez, vont</b>.</p>${conjTable("aller")}`}],
   ex:()=>conjLesson("aller",[TI("We are going to Paris.","Nous allons à Paris.",["allez","vont"]), TI("They go to Rome.","Ils vont à Rome.",["va","allons"])])},
@@ -1172,6 +1256,9 @@ const LESSONS=[
  {id:"ensemble", unit:"Révision", title:"Je voudrais bien, mais…", teach:[
    {h:"All together", body:`<p><i>Je vais au cinéma cet après-midi. Tu viens avec moi ?</i><br><i>– Je voudrais bien, mais je ne peux pas : je dois aller chez le dentiste.</i></p><p>vouloir (polite) + pouvoir (negative) + devoir (obligation) in one answer.</p>`, ex:["Je voudrais bien, mais je ne peux pas : je dois aller chez le dentiste."]}],
   ex:()=>[TI("I'd like to, but I can't.","Je voudrais bien, mais je ne peux pas.",["dois","veux"]), TI("I have to go to the dentist.","Je dois aller chez le dentiste.",["au","vais"]), MC("Tu ___ venir avec moi ? (want)",["peux","veux","dois","vas"],"veux"), MC("Nous ___ partir tôt. (must)",["voulons","pouvons","devons","allons"],"devons"), MC("Est-ce que je ___ fumer ici ? (can)",["veux","dois","peux","fais"],"peux"), MC("Ils ___ au Brésil. (go)",["font","vont","veulent","doivent"],"vont"), MC("Vous ___ du sport ? (do)",["faisez","faites","fait","font"],"faites"), TY("I'm going to the beach this afternoon.",["Je vais à la plage cet après-midi."]), TY("Are you coming with me? (tu)",["Tu viens avec moi ?"]), TY("I can't: I have to go to my aunt's.",["Je ne peux pas : je dois aller chez ma tante.","Je ne peux pas, je dois aller chez ma tante."])]},
+ {id:"libre", unit:"Niveau final", title:"Expression libre", teach:[
+   {h:"Write it yourself", body:`<p>No choices, no tiles. You get an English sentence and write the whole thing in French.</p><p>Each round picks 20 sentences from a pool of ${FREE.length}, covering every way you've learned to use these verbs: questions, negation, verb + infinitive, places and transport, sports and chores, weather, prices, polite requests. It's different every time, so come back to it often.</p><p class="small muted">(tu) or (vous) tells you which “you”. Small typos, accents and apostrophes are forgiven. If you wrote a different correct version, press “My answer is also correct”.</p>`}],
+  ex:()=>shuffle(FREE.slice()).slice(0,20).map(([en,...fr])=>Object.assign(TY(en, expandFree(fr, en), "écrivez en français…"),{free:true}))},
 ];
 
 function lessonState(id){ return (S.path||{})[id]; }
@@ -1227,6 +1314,11 @@ function playLesson(idx){
     foot.innerHTML=`<div class="fbtext"><b>${msg}</b>${res==="wrong"?`<span class="correct">${esc(correct)}</span>${given?`<span class="small">You answered: <s>${esc(given)}</s></span>`:""}${meanHTML}${why?`<div class="why"><b>Why</b>${why}</div>`:""}<span class="small">This one comes back at the end.</span>`:meanHTML}${res==="accent"?`<span class="small">Accepted. Exact spelling: <b>${esc(correct)}</b></span>`:""}</div><button class="btn ${res==="wrong"?"":"leaf"}" id="l-next">Continue</button>`;
     if(say && S.audio) speak(say);
     const n=foot.querySelector("#l-next"); n.focus(); n.onclick=()=>{ i++; render(); };
+    if(res==="wrong" && s.type==="type" && given){
+      const ov=document.createElement("button"); ov.className="chip"; ov.textContent="My answer is also correct"; ov.style.marginRight="auto";
+      n.before(ov);
+      ov.onclick=()=>{ steps.pop(); if(!s.retry) firstWrong--; good++; foot.className="lfoot ok"; foot.querySelector(".fbtext").innerHTML=`<b>Counted as correct.</b><span class="small">Model answer: <b>${esc(correct)}</b></span>`; ov.remove(); n.classList.add("leaf"); n.focus(); };
+    }
   }
   function render(){
     const s=steps[i]; if(!s) return finish();
