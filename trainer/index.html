@@ -1178,6 +1178,39 @@ const FREE=[
  ["Can we go to the restaurant tonight?","On peut aller au restaurant ce soir ?","Nous pouvons aller au restaurant ce soir ?","Pouvons-nous aller au restaurant ce soir ?"],
  ["When it's nice weather, we go for a walk.","Quand il fait beau, nous faisons une promenade.","Quand il fait beau, on fait une promenade.","Quand il fait beau, nous nous promenons."],
 ];
+/* ---------- expression libre: a pool that grows as you master it ---------- */
+const LIBRE_START=3, LIBRE_STEP=3, LIBRE_REVIEW=7;
+const LIBRE_ORDER=FREE.map((r,k)=>({k,n:r[1].split(" ").length})).sort((a,b)=>a.n-b.n||a.k-b.k).map(o=>o.k);
+let LIBRE_PLAN=null;
+function libreState(){ S.libre=S.libre||{unlocked:LIBRE_START,stats:{}}; S.libre.stats=S.libre.stats||{}; return S.libre; }
+function hintLetters(t){ return t.split(" ").map(w=>{ const m=w.match(/^([^A-Za-zÀ-ÿ]*)([A-Za-zÀ-ÿ])(.*)$/); return m? m[1]+m[2]+m[3].replace(/[A-Za-zÀ-ÿ]/g,"_") : w; }).join(" "); }
+function librePlan(){
+  const st=libreState();
+  let open=LIBRE_ORDER.slice(0,st.unlocked);
+  const mastered=k=>(st.stats[k]||{}).ok>0;
+  /* everything open is mastered: unlock the next few */
+  if(open.every(mastered) && st.unlocked<FREE.length){ st.unlocked=Math.min(FREE.length, st.unlocked+LIBRE_STEP); save(); open=LIBRE_ORDER.slice(0,st.unlocked); }
+  const fresh=open.filter(k=>!mastered(k)).slice(0,LIBRE_STEP);
+  const rest=open.filter(k=>!fresh.includes(k));
+  const weak=shuffle(rest.filter(k=>(st.stats[k]||{}).w>0)), strong=shuffle(rest.filter(k=>!((st.stats[k]||{}).w>0)));
+  const review=weak.concat(strong).slice(0,LIBRE_REVIEW);
+  return {fresh, review, unlocked:st.unlocked, newToday:fresh.filter(k=>!st.stats[k])};
+}
+function libreTeach(plan){
+  const intro={h:"Write it yourself", body:`<p>You get an English sentence and write the whole thing in French. You start with a few sentences, and new ones unlock as soon as you get the current ones right on the first try.</p><p class="small muted">Sentences unlocked: <b>${plan.unlocked}</b> of ${FREE.length}. (tu) or (vous) tells you which “you”. Small typos and accents are forgiven.</p>`};
+  if(!plan.fresh.length) return [intro];
+  return [intro, {h: plan.newToday.length? "Your new sentences" : "Still learning", body:`<p class="small muted">Read each one, listen, and say it out loud. Then you'll write them: first with the first letters as a hint, then without.</p><div style="display:grid;gap:12px">${plan.fresh.map(k=>`<div style="display:grid;gap:4px;padding-bottom:10px;border-bottom:1px solid var(--line)"><span class="small muted">${esc(FREE[k][0])}</span><span style="font-family:var(--f-display);font-weight:700;font-size:1.2rem">${esc(FREE[k][1])}</span><div>${sayBtn(FREE[k][1],"Listen")}</div></div>`).join("")}</div>`}];
+}
+function libreItems(plan){
+  const st=libreState();
+  const rec=k=>res=>{ const x=st.stats[k]||(st.stats[k]={ok:0,w:0}); if(res==="wrong") x.w++; else x.ok++; save(); };
+  const item=(k,hint)=>{ const [en,...fr]=FREE[k]; const q = hint ? `${esc(en)}<span class="inf" style="letter-spacing:.05em">${esc(hintLetters(fr[0]))}</span>` : esc(en);
+    return Object.assign(TY(q, expandFree(fr, en), "écrivez en français…"),{free:true, show:fr[0], say:fr[0], en:"", onResult:hint?null:rec(k)}); };
+  const first=plan.fresh.map(k=>item(k,true));
+  const middle=shuffle(plan.review.map(k=>item(k,false)));
+  const last=shuffle(plan.fresh.map(k=>item(k,false)));
+  return first.concat(middle, last);
+}
 /* add the variants people naturally write: est-ce que questions, télé/télévision, ils/elles for "they" */
 /* ---------- les petits mots: à, au, en, chez, du… ---------- */
 const PM_RULE={
@@ -1337,9 +1370,9 @@ const LESSONS=[
      <p><b>faire du</b> tennis but <b>jouer au</b> tennis. Housework has no de: faire <b>la</b> cuisine, <b>le</b> ménage, <b>les</b> courses.</p>
      <p class="small muted">25 questions per round, all rules mixed. Type only the missing word(s). Every miss shows the rule.</p>`, ex:["en bus","à pied","du tennis","de la boxe","de l'eau","des amis"]}],
   ex:pmItems},
- {id:"libre", unit:"Niveau final", title:"Expression libre", teach:[
-   {h:"Write it yourself", body:`<p>No choices, no tiles. You get an English sentence and write the whole thing in French.</p><p>Each round picks 20 sentences from a pool of ${FREE.length}, covering every way you've learned to use these verbs: questions, negation, verb + infinitive, places and transport, sports and chores, weather, prices, polite requests. It's different every time, so come back to it often.</p><p class="small muted">(tu) or (vous) tells you which “you”. Small typos, accents and apostrophes are forgiven. If you wrote a different correct version, press “My answer is also correct”.</p>`}],
-  ex:()=>shuffle(FREE.slice()).slice(0,20).map(([en,...fr])=>Object.assign(TY(en, expandFree(fr, en), "écrivez en français…"),{free:true}))},
+ {id:"libre", unit:"Niveau final", title:"Expression libre",
+  get teach(){ LIBRE_PLAN=librePlan(); return libreTeach(LIBRE_PLAN); },
+  ex:()=>libreItems(LIBRE_PLAN||librePlan())},
 ];
 
 function lessonState(id){ return (S.path||{})[id]; }
@@ -1382,6 +1415,7 @@ function playLesson(idx, opts){
     const correct = s.type==="tiles"? s.fr : s.type==="mc"? s.a : s.show || s.answers[0];
     const say = s.type==="tiles"? s.fr : s.type==="mc"? (s.listen || s.say) : (s.say || (s.answers&&s.answers[0]));
     if(res==="wrong"){ if(!s.retry) firstWrong++; steps.push(Object.assign({},s,{retry:true})); } else good++;
+    if(s.onResult && !s.retry) s.onResult(res);
     const cls = res==="wrong"?"wrong":"ok";
     const msg = res==="wrong"? "Not quite. The answer is:" : pick(["Correct!","Très bien !","Parfait !","Bravo !","Exactement !"]);
     let why="";
@@ -1399,7 +1433,7 @@ function playLesson(idx, opts){
     if(res==="wrong" && s.type==="type" && given){
       const ov=document.createElement("button"); ov.className="chip"; ov.textContent="My answer is also correct"; ov.style.marginRight="auto";
       n.before(ov);
-      ov.onclick=()=>{ steps.pop(); if(!s.retry) firstWrong--; good++; foot.className="lfoot ok"; foot.querySelector(".fbtext").innerHTML=`<b>Counted as correct.</b><span class="small">Model answer: <b>${esc(correct)}</b></span>`; ov.remove(); n.classList.add("leaf"); n.focus(); };
+      ov.onclick=()=>{ steps.pop(); if(!s.retry){ firstWrong--; if(s.onResult) s.onResult("ok"); } good++; foot.className="lfoot ok"; foot.querySelector(".fbtext").innerHTML=`<b>Counted as correct.</b><span class="small">Model answer: <b>${esc(correct)}</b></span>`; ov.remove(); n.classList.add("leaf"); n.focus(); };
     }
   }
   function render(){
